@@ -1,0 +1,115 @@
+import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
+import 'package:car_house_app/features/vehicles/data/repositories/mock_vehicle_repository.dart';
+import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class VehiclesCubit extends Cubit<VehiclesState> {
+  VehiclesCubit({
+    required this.userId,
+    MockVehicleRepository? repository,
+  })  : _repository = repository ?? MockVehicleRepository.instance,
+        super(const VehiclesState()) {
+    _listener = loadVehicles;
+    _repository.changes.addListener(_listener);
+    loadVehicles();
+  }
+
+  final String userId;
+  final MockVehicleRepository _repository;
+  late final VoidCallback _listener;
+
+  void loadVehicles() {
+    if (isClosed) {
+      return;
+    }
+    final list = _repository.getVehiclesForUser(userId);
+    emit(state.copyWith(vehicles: list, isLoading: false));
+  }
+
+  Future<void> deleteVehicle(String vehicleId) async {
+    await _repository.deleteVehicle(vehicleId);
+  }
+
+  @override
+  Future<void> close() {
+    _repository.changes.removeListener(_listener);
+    return super.close();
+  }
+}
+
+class AddVehicleCubit extends Cubit<AddVehicleState> {
+  AddVehicleCubit({MockVehicleRepository? repository})
+      : _repository = repository ?? MockVehicleRepository.instance,
+        super(const AddVehicleState());
+
+  final MockVehicleRepository _repository;
+
+  void updatePlateLetters(String letters) {
+    emit(
+      state.copyWith(
+        plateLetters: letters.toUpperCase(),
+        clearPlateError: true,
+        status: AddVehicleStatus.initial,
+      ),
+    );
+  }
+
+  void updatePlateNumbers(String numbers) {
+    emit(
+      state.copyWith(
+        plateNumbers: numbers,
+        clearPlateError: true,
+        status: AddVehicleStatus.initial,
+      ),
+    );
+  }
+
+  void selectColor(VehicleColor color) {
+    emit(state.copyWith(selectedColor: color));
+  }
+
+  void toggleDefault(bool value) {
+    emit(state.copyWith(isDefault: value));
+  }
+
+  bool validatePlate() {
+    if (state.plateLetters.isEmpty || state.plateNumbers.isEmpty) {
+      emit(
+        state.copyWith(
+          plateError: 'Enter at least 1 letter and 1 number',
+        ),
+      );
+      return false;
+    }
+    emit(state.copyWith(clearPlateError: true));
+    return true;
+  }
+
+  Future<void> saveVehicle({
+    required String userId,
+    required String model,
+  }) async {
+    if (!validatePlate()) {
+      return;
+    }
+
+    emit(state.copyWith(status: AddVehicleStatus.saving, clearPlateError: true));
+
+    final vehicle = VehicleModel(
+      id: _repository.nextVehicleId(),
+      userId: userId,
+      plateLetters: state.plateLetters,
+      plateNumbers: state.plateNumbers,
+      model: model.trim(),
+      color: state.selectedColor,
+      isDefault: state.isDefault,
+    );
+
+    await _repository.addVehicle(vehicle);
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(status: AddVehicleStatus.saved));
+  }
+}

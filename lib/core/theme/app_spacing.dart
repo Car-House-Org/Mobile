@@ -4,7 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class AppSpacing {
   AppSpacing._();
 
-  static double get horizontalScreenPadding => 20.w;
+  static double get screenHorizontalPadding => 20.w;
+  static double get horizontalScreenPadding => screenHorizontalPadding;
   static double get standardGap => 16.h;
   static double get smallGap => 8.h;
   static double get largeGap => 24.h;

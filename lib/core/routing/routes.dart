@@ -1,0 +1,19 @@
+class Routes {
+  Routes._();
+
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
+  static const String signIn = '/sign-in';
+  static const String signUp = '/sign-up';
+  static const String forgotPassword = '/forgot-password';
+  static const String terms = '/terms';
+  static const String completeProfile = '/complete-profile';
+  static const String addVehicle = '/add-vehicle';
+  static const String home = '/home';
+  static const String bookings = '/bookings';
+  static const String vehicles = '/vehicles';
+  static const String profile = '/profile';
+  static const String garageDetails = '/garage/:id';
+
+  static String garageDetailsPath(String id) => '/garage/$id';
+}

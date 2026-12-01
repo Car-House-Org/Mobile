@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'app_colors.dart';
-import 'app_spacing.dart';
-import 'app_text_styles.dart';
+import 'package:car_house_app/core/theme/app_colors.dart';
+import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/theme/app_text_styles.dart';
 
 class AppTheme {
   AppTheme._();

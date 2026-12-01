@@ -4,7 +4,8 @@ class AppAssets {
   static const String _imagesPath = 'assets/images';
   static const String _iconsPath = 'assets/icons';
 
-  static const String googleIcon = '$_iconsPath/google.svg';
+  static const String google = '$_iconsPath/google.svg';
+  static const String googleIcon = google;
   static const String mastercardLogo = '$_iconsPath/mastercard_logo.svg';
   static const String visaLogo = '$_iconsPath/visa_logo.svg';
 

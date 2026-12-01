@@ -16,6 +16,7 @@
 - Use `iconsax_plus` (`IconsaxPlusLinear`, `IconsaxPlusBold`, `IconsaxPlusBroken`) for all UI icons instead of default Material `Icons`.
 
 ## Code Style
+- Always use package imports (`package:<app_name>/...`) instead of relative imports (`../`).
 - Do not add code comments unless explicitly requested.
 - Keep widgets modular; extract reusable parts into separate widget classes instead of long build methods.
 - All booking logic is floor-based (users select a parking floor, never a specific spot).

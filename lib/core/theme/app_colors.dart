@@ -4,8 +4,23 @@ class AppColors {
   AppColors._();
 
   static const Color transparent = Color(0x00000000);
+  static const Color shadow = Color(0xFF000000);
   static const Color onBrandPrimary = Color(0xFFFFFFFF);
   static const Color brandPrimary = Color(0xFF00ACEF);
+
+  static const Color vehicleBlue = Color(0xFF2563EB);
+  static const Color vehicleGrey = Color(0xFF64748B);
+  static const Color vehicleRed = Color(0xFFDC2626);
+  static const Color vehicleGreen = Color(0xFF16A34A);
+  static const Color vehicleYellow = Color(0xFFEAB308);
+  static const Color vehicleWhite = Color(0xFFF8FAFC);
+  static const Color vehicleBlack = Color(0xFF111827);
+
+  static const Color plateHeaderBlue = Color(0xFF0066CC);
+  static const Color plateBackground = Color(0xFFFFFFFF);
+  static const Color plateCharacters = Color(0xFF0F172A);
+  static const Color plateBorder = Color(0xFFCBD5E1);
+  static const Color starRating = Color(0xFFF59E0B);
 
   static const Color lightBgPrimary = Color(0xFFFFFFFF);
   static const Color lightBgSurface = Color(0xFFF8FAFC);
