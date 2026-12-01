@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  AppColors._();
+
+  static const Color transparent = Color(0x00000000);
+  static const Color onBrandPrimary = Color(0xFFFFFFFF);
+  static const Color brandPrimary = Color(0xFF00ACEF);
+
+  static const Color lightBgPrimary = Color(0xFFFFFFFF);
+  static const Color lightBgSurface = Color(0xFFF8FAFC);
+  static const Color lightBorderSubtle = Color(0xFFE2E8F0);
+  static const Color lightBrandPrimary = Color(0xFF00ACEF);
+  static const Color lightAccentAvailable = Color(0xFF16A34A);
+  static const Color lightAccentWarning = Color(0xFFEA580C);
+  static const Color lightAccentDanger = Color(0xFFDC2626);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF64748B);
+
+  static const Color darkBgPrimary = Color(0xFF121212);
+  static const Color darkBgSurface = Color(0xFF1E1E1E);
+  static const Color darkBorderSubtle = Color(0xFF2E2E2E);
+  static const Color darkBrandPrimary = Color(0xFF00ACEF);
+  static const Color darkAccentAvailable = Color(0xFF8CC63F);
+  static const Color darkAccentWarning = Color(0xFFFF6B00);
+  static const Color darkAccentDanger = Color(0xFFEF4444);
+  static const Color darkTextPrimary = Color(0xFFFFFFFF);
+  static const Color darkTextSecondary = Color(0xFF94A3B8);
+
+  static const AppColorPalette lightPalette = AppColorPalette(
+    bgPrimary: lightBgPrimary,
+    bgSurface: lightBgSurface,
+    borderSubtle: lightBorderSubtle,
+    brandPrimary: lightBrandPrimary,
+    accentAvailable: lightAccentAvailable,
+    accentWarning: lightAccentWarning,
+    accentDanger: lightAccentDanger,
+    textPrimary: lightTextPrimary,
+    textSecondary: lightTextSecondary,
+  );
+
+  static const AppColorPalette darkPalette = AppColorPalette(
+    bgPrimary: darkBgPrimary,
+    bgSurface: darkBgSurface,
+    borderSubtle: darkBorderSubtle,
+    brandPrimary: darkBrandPrimary,
+    accentAvailable: darkAccentAvailable,
+    accentWarning: darkAccentWarning,
+    accentDanger: darkAccentDanger,
+    textPrimary: darkTextPrimary,
+    textSecondary: darkTextSecondary,
+  );
+
+  static AppColorPalette of(BuildContext context) {
+    final palette = Theme.of(context).extension<AppColorPalette>();
+    if (palette != null) {
+      return palette;
+    }
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkPalette
+        : lightPalette;
+  }
+}
+
+@immutable
+class AppColorPalette extends ThemeExtension<AppColorPalette> {
+  const AppColorPalette({
+    required this.bgPrimary,
+    required this.bgSurface,
+    required this.borderSubtle,
+    required this.brandPrimary,
+    required this.accentAvailable,
+    required this.accentWarning,
+    required this.accentDanger,
+    required this.textPrimary,
+    required this.textSecondary,
+  });
+
+  final Color bgPrimary;
+  final Color bgSurface;
+  final Color borderSubtle;
+  final Color brandPrimary;
+  final Color accentAvailable;
+  final Color accentWarning;
+  final Color accentDanger;
+  final Color textPrimary;
+  final Color textSecondary;
+
+  @override
+  AppColorPalette copyWith({
+    Color? bgPrimary,
+    Color? bgSurface,
+    Color? borderSubtle,
+    Color? brandPrimary,
+    Color? accentAvailable,
+    Color? accentWarning,
+    Color? accentDanger,
+    Color? textPrimary,
+    Color? textSecondary,
+  }) {
+    return AppColorPalette(
+      bgPrimary: bgPrimary ?? this.bgPrimary,
+      bgSurface: bgSurface ?? this.bgSurface,
+      borderSubtle: borderSubtle ?? this.borderSubtle,
+      brandPrimary: brandPrimary ?? this.brandPrimary,
+      accentAvailable: accentAvailable ?? this.accentAvailable,
+      accentWarning: accentWarning ?? this.accentWarning,
+      accentDanger: accentDanger ?? this.accentDanger,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+    );
+  }
+
+  @override
+  AppColorPalette lerp(covariant ThemeExtension<AppColorPalette>? other, double t) {
+    if (other is! AppColorPalette) {
+      return this;
+    }
+    return AppColorPalette(
+      bgPrimary: Color.lerp(bgPrimary, other.bgPrimary, t) ?? bgPrimary,
+      bgSurface: Color.lerp(bgSurface, other.bgSurface, t) ?? bgSurface,
+      borderSubtle:
+          Color.lerp(borderSubtle, other.borderSubtle, t) ?? borderSubtle,
+      brandPrimary:
+          Color.lerp(brandPrimary, other.brandPrimary, t) ?? brandPrimary,
+      accentAvailable:
+          Color.lerp(accentAvailable, other.accentAvailable, t) ??
+              accentAvailable,
+      accentWarning:
+          Color.lerp(accentWarning, other.accentWarning, t) ?? accentWarning,
+      accentDanger:
+          Color.lerp(accentDanger, other.accentDanger, t) ?? accentDanger,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
+      textSecondary:
+          Color.lerp(textSecondary, other.textSecondary, t) ?? textSecondary,
+    );
+  }
+}
