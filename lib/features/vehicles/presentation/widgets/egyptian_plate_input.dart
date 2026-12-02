@@ -38,6 +38,16 @@ class _EgyptianPlateInputCardState extends State<EgyptianPlateInputCard> {
     super.initState();
     _controllers = List.generate(_totalCount, (_) => TextEditingController());
     _focusNodes = List.generate(_totalCount, (_) => FocusNode());
+
+    final initialLetters = widget.plateLetters.toUpperCase();
+    for (var i = 0; i < initialLetters.length && i < _letterCount; i++) {
+      _controllers[i].text = initialLetters[i];
+    }
+
+    final initialNumbers = widget.plateNumbers;
+    for (var i = 0; i < initialNumbers.length && i < _numberCount; i++) {
+      _controllers[_letterCount + i].text = initialNumbers[i];
+    }
   }
 
   @override

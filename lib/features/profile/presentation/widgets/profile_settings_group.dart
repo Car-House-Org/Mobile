@@ -128,8 +128,9 @@ class SettingsTile extends StatelessWidget {
                 ),
               ),
               if (trailingValue != null) ...[
-                SizedBox(width: 8.w),
-                Flexible(
+                SizedBox(width: 12.w),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 140.w),
                   child: Text(
                     trailingValue!,
                     maxLines: 1,
@@ -137,6 +138,7 @@ class SettingsTile extends StatelessWidget {
                     textAlign: TextAlign.right,
                     style: textTheme.bodySmall?.copyWith(
                       color: palette.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -146,7 +148,7 @@ class SettingsTile extends StatelessWidget {
                 trailingWidget!,
               ],
               if (showChevron) ...[
-                SizedBox(width: 6.w),
+                SizedBox(width: 8.w),
                 Icon(
                   IconsaxPlusLinear.arrow_right_3,
                   size: 16.r,

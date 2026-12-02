@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:car_house_app/core/models/ticket_status.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
-enum TicketStatus { none, active, confirmed, expiring }
+export 'package:car_house_app/core/models/ticket_status.dart';
 
 class CarHouseBottomNavBar extends StatelessWidget {
   const CarHouseBottomNavBar({
@@ -331,11 +332,11 @@ class _CenterTicketButton extends StatelessWidget {
     switch (ticketStatus) {
       case TicketStatus.none:
         return palette.textSecondary;
-      case TicketStatus.active:
-        return palette.accentAvailable;
       case TicketStatus.confirmed:
         return palette.accentWarning;
-      case TicketStatus.expiring:
+      case TicketStatus.active:
+        return palette.accentAvailable;
+      case TicketStatus.error:
         return palette.accentDanger;
     }
   }

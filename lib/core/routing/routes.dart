@@ -14,6 +14,10 @@ class Routes {
   static const String vehicles = '/vehicles';
   static const String profile = '/profile';
   static const String garageDetails = '/garage/:id';
+  static const String editProfile = '/edit-profile';
+  static const String favoriteGarages = '/favorite-garages';
+  static const String paymentMethods = '/payment-methods';
+  static const String addEditCard = '/payment-methods/card';
 
   static String garageDetailsPath(String id) => '/garage/$id';
 }

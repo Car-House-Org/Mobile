@@ -60,8 +60,8 @@ class ReviewCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                IconsaxPlusBold.star_1,
-                size: 14.r,
+                Icons.star_rounded,
+                size: 16.r,
                 color: AppColors.starRating,
               ),
               SizedBox(width: 4.w),

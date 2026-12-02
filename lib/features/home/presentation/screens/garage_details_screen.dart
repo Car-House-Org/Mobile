@@ -160,8 +160,8 @@ class GarageDetailsScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        IconsaxPlusBold.star_1,
-                        size: 16.r,
+                        Icons.star_rounded,
+                        size: 18.r,
                         color: AppColors.starRating,
                       ),
                       SizedBox(width: 4.w),

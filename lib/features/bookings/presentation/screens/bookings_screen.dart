@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/models/ticket_status.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
@@ -29,7 +30,38 @@ class BookingsScreen extends StatelessWidget {
             );
           }
 
-          final hasActive = sessionState.user.hasActiveTicket;
+          final status = sessionState.user.ticketStatus;
+          final Color accentColor;
+          final String title;
+          final String subtitle;
+          final IconData icon;
+
+          switch (status) {
+            case TicketStatus.active:
+              accentColor = palette.accentAvailable;
+              title = 'Active Parking Session';
+              subtitle =
+                  'You are currently parked at El Shorouk Garage with an active timer.';
+              icon = IconsaxPlusBold.ticket;
+            case TicketStatus.confirmed:
+              accentColor = palette.accentWarning;
+              title = 'Upcoming Confirmed Booking';
+              subtitle =
+                  'Your floor reservation is confirmed. Drive in anytime to start your session.';
+              icon = IconsaxPlusBold.ticket;
+            case TicketStatus.error:
+              accentColor = palette.accentDanger;
+              title = 'Ticket Action Required';
+              subtitle =
+                  'There was an issue with your current parking session. Please contact garage support.';
+              icon = IconsaxPlusBold.warning_2;
+            case TicketStatus.none:
+              accentColor = palette.brandPrimary;
+              title = 'No Active Bookings Yet';
+              subtitle =
+                  'Select any nearby garage on the Home tab to reserve a parking floor.';
+              icon = IconsaxPlusLinear.calendar_tick;
+          }
 
           return Padding(
             padding: EdgeInsets.fromLTRB(
@@ -57,36 +89,25 @@ class BookingsScreen extends StatelessWidget {
                       height: 64.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: (hasActive
-                                ? palette.accentAvailable
-                                : palette.brandPrimary)
-                            .withValues(alpha: 0.14),
+                        color: accentColor.withValues(alpha: 0.14),
                       ),
                       child: Center(
                         child: Icon(
-                          hasActive
-                              ? IconsaxPlusBold.ticket
-                              : IconsaxPlusLinear.calendar_tick,
+                          icon,
                           size: 30.r,
-                          color: hasActive
-                              ? palette.accentAvailable
-                              : palette.brandPrimary,
+                          color: accentColor,
                         ),
                       ),
                     ),
                     SizedBox(height: AppSpacing.standardGap),
                     Text(
-                      hasActive
-                          ? 'Active Parking Pass'
-                          : 'No Active Bookings Yet',
+                      title,
                       textAlign: TextAlign.center,
                       style: textTheme.headlineSmall,
                     ),
                     SizedBox(height: AppSpacing.smallGap),
                     Text(
-                      hasActive
-                          ? 'You currently have an active floor reservation at El Shorouk Garage.'
-                          : 'Select any nearby garage on the Home tab to reserve a parking floor.',
+                      subtitle,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(
                         color: palette.textSecondary,

@@ -4,10 +4,14 @@ import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/theme/theme_cubit.dart';
-import 'package:car_house_app/core/utils/date_formatter.dart';
+import 'package:car_house_app/core/widgets/confirmation_bottom_sheet.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/features/auth/data/models/user_model.dart';
+import 'package:car_house_app/features/home/logic/home_cubit.dart';
+import 'package:car_house_app/features/home/logic/home_state.dart';
+import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/profile/presentation/widgets/profile_settings_group.dart';
+import 'package:car_house_app/features/profile/presentation/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -23,6 +27,19 @@ class ProfileScreen extends StatelessWidget {
       ..showSnackBar(SnackBar(content: Text('$label settings coming soon')));
   }
 
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showConfirmationBottomSheet(
+      context: context,
+      title: 'Sign Out',
+      subtitle: 'Are you sure you want to sign out of your CarHouse account?',
+      confirmLabel: 'Sign Out',
+      icon: IconsaxPlusBold.warning_2,
+    );
+    if (confirmed && context.mounted) {
+      await context.read<SessionCubit>().logout();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.select<ThemeCubit, bool>((cubit) => cubit.isDarkMode);
@@ -31,10 +48,8 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Profile')),
       body: BlocBuilder<SessionCubit, SessionState>(
         builder: (context, sessionState) {
-          final isAuthenticated = sessionState is SessionAuthenticated;
-
           final preferencesGroup = SettingsGroupCard(
-            sectionTitle: 'App Preferences',
+            sectionTitle: 'Preferences',
             tiles: [
               SettingsTile(
                 icon: IconsaxPlusLinear.moon,
@@ -64,7 +79,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           );
 
-          if (!isAuthenticated) {
+          if (sessionState is! SessionAuthenticated) {
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.screenHorizontalPadding,
@@ -93,9 +108,6 @@ class ProfileScreen extends StatelessWidget {
           }
 
           final user = sessionState.user;
-          final birthDateValue = user.dateOfBirth != null
-              ? DateFormatter.formatDayMonthYear(user.dateOfBirth!)
-              : 'Not set';
 
           return ListView(
             padding: EdgeInsets.fromLTRB(
@@ -105,45 +117,55 @@ class ProfileScreen extends StatelessWidget {
               110.h,
             ),
             children: [
-              _ProfileHeaderCard(user: user),
+              _ProfileHeaderCard(
+                user: user,
+                onEditTap: () => context.push(Routes.editProfile),
+              ),
               SizedBox(height: AppSpacing.standardGap),
-              SettingsGroupCard(
-                sectionTitle: 'Personal Information',
-                tiles: [
-                  SettingsTile(
-                    icon: IconsaxPlusLinear.user,
-                    title: 'Full Name',
-                    trailingValue: user.fullName,
-                  ),
-                  SettingsTile(
-                    icon: IconsaxPlusLinear.sms,
-                    title: 'Email',
-                    trailingValue: user.email,
-                  ),
-                  SettingsTile(
-                    icon: IconsaxPlusLinear.call,
-                    title: 'Phone Number',
-                    trailingValue: user.phoneNumber ?? 'Not set',
-                  ),
-                  SettingsTile(
-                    icon: IconsaxPlusLinear.calendar_1,
-                    title: 'Date of Birth',
-                    trailingValue: birthDateValue,
-                  ),
-                ],
+              BlocSelector<HomeCubit, HomeState, int>(
+                selector: (state) => state.favoriteGarageIds.length,
+                builder: (context, favoritesCount) {
+                  return ValueListenableBuilder<int>(
+                    valueListenable: MockPaymentRepository.instance.changes,
+                    builder: (context, _, child) {
+                      final cardsCount = MockPaymentRepository.instance
+                          .getCardsForUser(user.id)
+                          .length;
+                      return SettingsGroupCard(
+                        sectionTitle: 'Account',
+                        tiles: [
+                          SettingsTile(
+                            icon: IconsaxPlusLinear.user_edit,
+                            title: 'Edit Profile',
+                            showChevron: true,
+                            onTap: () => context.push(Routes.editProfile),
+                          ),
+                          SettingsTile(
+                            icon: IconsaxPlusLinear.heart,
+                            title: 'Favorite Garages',
+                            trailingValue: '$favoritesCount',
+                            showChevron: true,
+                            onTap: () => context.push(Routes.favoriteGarages),
+                          ),
+                          SettingsTile(
+                            icon: IconsaxPlusLinear.card,
+                            title: 'Payment Methods',
+                            trailingValue: '$cardsCount',
+                            showChevron: true,
+                            onTap: () => context.push(Routes.paymentMethods),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
               ),
               SizedBox(height: AppSpacing.standardGap),
               preferencesGroup,
               SizedBox(height: AppSpacing.standardGap),
               SettingsGroupCard(
-                sectionTitle: 'Account & Legal',
+                sectionTitle: 'Legal & Session',
                 tiles: [
-                  SettingsTile(
-                    icon: IconsaxPlusLinear.car,
-                    title: 'My Vehicles',
-                    showChevron: true,
-                    onTap: () => context.go(Routes.vehicles),
-                  ),
                   SettingsTile(
                     icon: IconsaxPlusLinear.document_text,
                     title: 'Terms & Parking Regulations',
@@ -154,7 +176,7 @@ class ProfileScreen extends StatelessWidget {
                     icon: IconsaxPlusLinear.logout,
                     title: 'Sign Out',
                     isDestructive: true,
-                    onTap: () => context.read<SessionCubit>().logout(),
+                    onTap: () => _confirmSignOut(context),
                   ),
                 ],
               ),
@@ -167,9 +189,13 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _ProfileHeaderCard extends StatelessWidget {
-  const _ProfileHeaderCard({required this.user});
+  const _ProfileHeaderCard({
+    required this.user,
+    required this.onEditTap,
+  });
 
   final UserModel user;
+  final VoidCallback onEditTap;
 
   @override
   Widget build(BuildContext context) {
@@ -185,23 +211,10 @@ class _ProfileHeaderCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 60.w,
-            height: 60.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: palette.brandPrimary.withValues(alpha: 0.14),
-              border: Border.all(color: palette.brandPrimary, width: 1.5),
-            ),
-            child: Center(
-              child: Text(
-                user.initials,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: palette.brandPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+          UserAvatar(
+            initials: user.initials,
+            avatarPath: user.avatarPath,
+            size: 60.w,
           ),
           SizedBox(width: 14.w),
           Expanded(
@@ -224,6 +237,17 @@ class _ProfileHeaderCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          IconButton(
+            onPressed: onEditTap,
+            constraints: const BoxConstraints(),
+            padding: EdgeInsets.all(8.r),
+            icon: Icon(
+              IconsaxPlusLinear.edit_2,
+              size: 20.r,
+              color: palette.brandPrimary,
             ),
           ),
         ],

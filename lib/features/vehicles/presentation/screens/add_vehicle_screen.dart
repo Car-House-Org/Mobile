@@ -5,6 +5,7 @@ import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/core/widgets/onboarding_step_progress.dart';
+import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_cubit.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
 import 'package:car_house_app/features/vehicles/presentation/widgets/egyptian_plate_input.dart';
@@ -15,27 +16,46 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
+class AddVehicleArgs {
+  const AddVehicleArgs({
+    this.isOnboardingFlow = false,
+    this.vehicleToEdit,
+  });
+
+  final bool isOnboardingFlow;
+  final VehicleModel? vehicleToEdit;
+}
+
 class AddVehicleScreen extends StatelessWidget {
   const AddVehicleScreen({
     super.key,
     this.isOnboardingFlow = false,
+    this.vehicleToEdit,
   });
 
   final bool isOnboardingFlow;
+  final VehicleModel? vehicleToEdit;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AddVehicleCubit>(
-      create: (_) => AddVehicleCubit(),
-      child: _AddVehicleView(isOnboardingFlow: isOnboardingFlow),
+      create: (_) => AddVehicleCubit(vehicleToEdit: vehicleToEdit),
+      child: _AddVehicleView(
+        isOnboardingFlow: vehicleToEdit == null && isOnboardingFlow,
+        vehicleToEdit: vehicleToEdit,
+      ),
     );
   }
 }
 
 class _AddVehicleView extends StatefulWidget {
-  const _AddVehicleView({required this.isOnboardingFlow});
+  const _AddVehicleView({
+    required this.isOnboardingFlow,
+    this.vehicleToEdit,
+  });
 
   final bool isOnboardingFlow;
+  final VehicleModel? vehicleToEdit;
 
   @override
   State<_AddVehicleView> createState() => _AddVehicleViewState();
@@ -44,6 +64,17 @@ class _AddVehicleView extends StatefulWidget {
 class _AddVehicleViewState extends State<_AddVehicleView> {
   final _formKey = GlobalKey<FormState>();
   final _modelController = TextEditingController();
+
+  bool get _isEditMode => widget.vehicleToEdit != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.vehicleToEdit;
+    if (existing != null) {
+      _modelController.text = existing.model;
+    }
+  }
 
   @override
   void dispose() {
@@ -91,6 +122,13 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == AddVehicleStatus.saved) {
+          if (_isEditMode) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(content: Text('Vehicle updated successfully')),
+              );
+          }
           if (widget.isOnboardingFlow) {
             context.go(Routes.home);
           } else if (context.canPop()) {
@@ -111,9 +149,9 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
               color: palette.textPrimary,
             ),
           ),
-          title: const Text('Add New Vehicle'),
+          title: Text(_isEditMode ? 'Edit Vehicle' : 'Add New Vehicle'),
           actions: [
-            if (widget.isOnboardingFlow)
+            if (widget.isOnboardingFlow && !_isEditMode)
               Padding(
                 padding: EdgeInsets.only(right: AppSpacing.horizontalSmallGap),
                 child: TextButton(
@@ -141,7 +179,7 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (widget.isOnboardingFlow) ...[
+                      if (widget.isOnboardingFlow && !_isEditMode) ...[
                         const OnboardingStepProgress(
                           currentStep: 2,
                           totalSteps: 2,
@@ -188,7 +226,7 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
                       ),
                       SizedBox(height: AppSpacing.largeGap),
                       CustomPrimaryButton(
-                        text: 'Save Vehicle',
+                        text: _isEditMode ? 'Update Vehicle' : 'Save Vehicle',
                         isLoading: state.status == AddVehicleStatus.saving,
                         onPressed: _onSave,
                       ),

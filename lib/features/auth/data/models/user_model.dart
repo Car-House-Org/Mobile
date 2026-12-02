@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/models/ticket_status.dart';
 import 'package:equatable/equatable.dart';
 
 class UserModel extends Equatable {
@@ -9,7 +10,8 @@ class UserModel extends Equatable {
     required this.password,
     this.phoneNumber,
     this.dateOfBirth,
-    this.hasActiveTicket = false,
+    this.avatarPath,
+    this.ticketStatus = TicketStatus.none,
   });
 
   final String id;
@@ -19,7 +21,8 @@ class UserModel extends Equatable {
   final String password;
   final String? phoneNumber;
   final DateTime? dateOfBirth;
-  final bool hasActiveTicket;
+  final String? avatarPath;
+  final TicketStatus ticketStatus;
 
   String get fullName => '$firstName $lastName';
 
@@ -41,7 +44,9 @@ class UserModel extends Equatable {
     String? password,
     String? phoneNumber,
     DateTime? dateOfBirth,
-    bool? hasActiveTicket,
+    String? avatarPath,
+    bool clearAvatar = false,
+    TicketStatus? ticketStatus,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -51,7 +56,8 @@ class UserModel extends Equatable {
       password: password ?? this.password,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
-      hasActiveTicket: hasActiveTicket ?? this.hasActiveTicket,
+      avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
+      ticketStatus: ticketStatus ?? this.ticketStatus,
     );
   }
 
@@ -64,6 +70,7 @@ class UserModel extends Equatable {
         password,
         phoneNumber,
         dateOfBirth,
-        hasActiveTicket,
+        avatarPath,
+        ticketStatus,
       ];
 }

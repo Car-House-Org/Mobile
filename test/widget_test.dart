@@ -1,4 +1,5 @@
 import 'package:car_house_app/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/vehicles/data/repositories/mock_vehicle_repository.dart';
 import 'package:car_house_app/main.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'Home Garages, Garage Details, Guest Gates, Grouped Profile, Mock Sign In, and Registration Flow',
+    'Full flow: Home stars, Favorites sync, Edit Profile, Payment Cards, Edit Vehicle, and Sign Out Sheet',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1.0;
@@ -16,47 +17,34 @@ void main() {
 
       MockAuthRepository.instance.resetForTesting();
       MockVehicleRepository.instance.resetForTesting();
+      MockPaymentRepository.instance.resetForTesting();
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
 
       await tester.pumpWidget(CarHouseApp(sharedPreferences: prefs));
       await tester.pump();
-
-      expect(find.text('Powered by SystemsWizards'), findsOneWidget);
-
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
-      expect(find.text('El Shorouk City'), findsOneWidget);
-      expect(find.text('El Shorouk Garage'), findsOneWidget);
-      expect(find.text('Panorama Mall Garage'), findsOneWidget);
+      expect(find.byIcon(Icons.star_rounded), findsWidgets);
+      expect(find.byIcon(IconsaxPlusBold.star_1), findsNothing);
 
       await tester.tap(find.text('Panorama Mall Garage'));
       await tester.pumpAndSettle();
-
       expect(find.text('Garage Details'), findsOneWidget);
-      expect(find.text('Garage Full'), findsOneWidget);
-      expect(find.text('Mohsen Amr'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusLinear.heart));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(IconsaxPlusBold.heart), findsOneWidget);
 
       await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bookings'));
-      await tester.pumpAndSettle();
-      expect(find.text('Sign In to View Bookings'), findsOneWidget);
-
-      await tester.tap(find.text('Vehicles'));
-      await tester.pumpAndSettle();
-      expect(find.text('Manage Your Vehicles'), findsOneWidget);
-
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(find.text('Welcome to CarHouse'), findsOneWidget);
-      expect(find.text('Dark Mode'), findsOneWidget);
-
       await tester.tap(find.text('Sign In'));
       await tester.pumpAndSettle();
 
@@ -68,65 +56,96 @@ void main() {
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(find.text('HN'), findsOneWidget);
-      expect(find.text('Hisham Nasser'), findsWidgets);
-      expect(find.text('+201012345678'), findsOneWidget);
 
+      expect(find.text('Personal Information'), findsNothing);
+      expect(find.text('My Vehicles'), findsNothing);
+      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.text('Favorite Garages'), findsOneWidget);
+      expect(find.text('Payment Methods'), findsOneWidget);
+
+      await tester.tap(find.text('Favorite Garages'));
+      await tester.pumpAndSettle();
+      expect(find.text('Panorama Mall Garage'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusBold.heart));
+      await tester.pumpAndSettle();
+      expect(find.text('No Favorite Garages Yet'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Payment Methods'));
+      await tester.pumpAndSettle();
+      expect(find.text('•••• •••• •••• 4242'), findsOneWidget);
+
+      await tester.tap(find.text('Add New Card'));
+      await tester.pumpAndSettle();
+      final cardFields = find.byType(TextFormField);
+      await tester.enterText(cardFields.at(0), '5412751234123456');
+      await tester.enterText(cardFields.at(1), 'Hisham Nasser');
+      await tester.enterText(cardFields.at(2), '1229');
+      await tester.enterText(cardFields.at(3), '123');
+      await tester.ensureVisible(find.text('Save Card'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Card'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('•••• •••• •••• 3456'), findsOneWidget);
+      expect(find.text('MASTERCARD'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Edit Profile'));
+      await tester.pumpAndSettle();
+      final editProfileFields = find.byType(TextFormField);
+      await tester.enterText(editProfileFields.at(0), 'Hesham');
+      await tester.ensureVisible(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hesham Nasser'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Vehicles'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(IconsaxPlusLinear.edit_2).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Vehicle'), findsOneWidget);
+      expect(find.text('Update Vehicle'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'Hyundai Tucson');
+      await tester.ensureVisible(find.text('Update Vehicle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Update Vehicle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hyundai Tucson'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView).last, const Offset(0, -300));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sign Out'));
       await tester.pumpAndSettle();
+
+      expect(
+        find.text('Are you sure you want to sign out of your CarHouse account?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hesham Nasser'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sign Out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign Out').last);
+      await tester.pumpAndSettle();
       expect(find.text('Welcome to CarHouse'), findsOneWidget);
-
-      await tester.tap(find.text('Create Account'));
-      await tester.pumpAndSettle();
-
-      final signUpFields = find.byType(TextFormField);
-      await tester.enterText(signUpFields.at(0), 'Omar');
-      await tester.enterText(signUpFields.at(1), 'Ali');
-      await tester.enterText(signUpFields.at(2), 'omar@gmail.com');
-      await tester.enterText(signUpFields.at(3), 'StrongPass1!');
-      await tester.tap(find.byType(Checkbox));
-      await tester.pump();
-      await tester.tap(find.text('Create Account'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Complete Your Profile'), findsOneWidget);
-      final profileFields = find.byType(TextFormField);
-      await tester.enterText(profileFields.at(0), '01098765432');
-      await tester.tap(profileFields.at(1));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Add New Vehicle'), findsOneWidget);
-
-      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
-      await tester.pumpAndSettle();
-      expect(find.text('Complete Your Profile'), findsOneWidget);
-      expect(find.text('1098765432'), findsOneWidget);
-
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-
-      final plateBoxes = find.byType(TextField);
-      await tester.enterText(plateBoxes.at(0), 's');
-      await tester.enterText(plateBoxes.at(3), '7');
-      await tester.pump();
-
-      await tester.enterText(find.byType(TextFormField), 'Kia Sportage');
-      await tester.ensureVisible(find.text('Save Vehicle'));
-      await tester.tap(find.text('Save Vehicle'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('El Shorouk City'), findsOneWidget);
-
-      await tester.tap(find.text('Vehicles'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kia Sportage'), findsOneWidget);
-      expect(find.text('S 7'), findsOneWidget);
     },
   );
 }

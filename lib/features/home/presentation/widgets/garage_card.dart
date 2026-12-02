@@ -3,7 +3,6 @@ import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/presentation/widgets/garage_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
 
 class GarageCard extends StatelessWidget {
   const GarageCard({
@@ -67,8 +66,8 @@ class GarageCard extends StatelessWidget {
                           ),
                           SizedBox(width: 8.w),
                           Icon(
-                            IconsaxPlusBold.star_1,
-                            size: 14.r,
+                            Icons.star_rounded,
+                            size: 16.r,
                             color: AppColors.starRating,
                           ),
                           SizedBox(width: 4.w),

@@ -3,11 +3,13 @@ import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/confirmation_bottom_sheet.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/guest_auth_prompt.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_cubit.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
+import 'package:car_house_app/features/vehicles/presentation/screens/add_vehicle_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -45,6 +47,39 @@ class VehiclesScreen extends StatelessWidget {
 
 class _AuthenticatedVehiclesBody extends StatelessWidget {
   const _AuthenticatedVehiclesBody();
+
+  Future<void> _openAddEditVehicle(
+    BuildContext context, {
+    VehicleModel? vehicleToEdit,
+  }) async {
+    final changed = await context.push<bool>(
+      Routes.addVehicle,
+      extra: AddVehicleArgs(
+        isOnboardingFlow: false,
+        vehicleToEdit: vehicleToEdit,
+      ),
+    );
+    if (changed == true && context.mounted) {
+      context.read<VehiclesCubit>().loadVehicles();
+    }
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    VehicleModel vehicle,
+  ) async {
+    final confirmed = await showConfirmationBottomSheet(
+      context: context,
+      title: 'Delete Vehicle',
+      subtitle:
+          'Are you sure you want to remove ${vehicle.model} (${vehicle.formattedPlate})?',
+      confirmLabel: 'Delete',
+      icon: IconsaxPlusLinear.trash,
+    );
+    if (confirmed && context.mounted) {
+      await context.read<VehiclesCubit>().deleteVehicle(vehicle.id);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,24 +148,18 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 12.h),
                   child: _VehicleItemCard(
                     vehicle: vehicle,
-                    onDelete: () => context
-                        .read<VehiclesCubit>()
-                        .deleteVehicle(vehicle.id),
+                    onEdit: () => _openAddEditVehicle(
+                      context,
+                      vehicleToEdit: vehicle,
+                    ),
+                    onDelete: () => _confirmDelete(context, vehicle),
                   ),
                 ),
               ),
             SizedBox(height: AppSpacing.smallGap),
             CustomPrimaryButton(
               text: '+ Add New Vehicle',
-              onPressed: () async {
-                final added = await context.push<bool>(
-                  Routes.addVehicle,
-                  extra: false,
-                );
-                if (added == true && context.mounted) {
-                  context.read<VehiclesCubit>().loadVehicles();
-                }
-              },
+              onPressed: () => _openAddEditVehicle(context),
             ),
           ],
         );
@@ -142,10 +171,12 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
 class _VehicleItemCard extends StatelessWidget {
   const _VehicleItemCard({
     required this.vehicle,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final VehicleModel vehicle;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -154,7 +185,7 @@ class _VehicleItemCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: AppSpacing.cardPadding,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
       decoration: BoxDecoration(
         color: palette.bgSurface,
         borderRadius: AppSpacing.cardBorderRadius,
@@ -166,14 +197,14 @@ class _VehicleItemCard extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 72.w,
-            height: 48.h,
+            width: 66.w,
+            height: 44.h,
             child: Image.asset(
               vehicle.color.assetPath,
               fit: BoxFit.contain,
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 10.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,10 +220,10 @@ class _VehicleItemCard extends StatelessWidget {
                       ),
                     ),
                     if (vehicle.isDefault) ...[
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 6.w),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
+                          horizontal: 7.w,
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
@@ -255,15 +286,30 @@ class _VehicleItemCard extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: onDelete,
-            constraints: const BoxConstraints(),
-            padding: EdgeInsets.all(6.r),
-            icon: Icon(
-              IconsaxPlusLinear.trash,
-              size: 18.r,
-              color: palette.textSecondary,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: onEdit,
+                constraints: const BoxConstraints(),
+                padding: EdgeInsets.all(6.r),
+                icon: Icon(
+                  IconsaxPlusLinear.edit_2,
+                  size: 18.r,
+                  color: palette.textSecondary,
+                ),
+              ),
+              IconButton(
+                onPressed: onDelete,
+                constraints: const BoxConstraints(),
+                padding: EdgeInsets.all(6.r),
+                icon: Icon(
+                  IconsaxPlusLinear.trash,
+                  size: 18.r,
+                  color: palette.accentDanger,
+                ),
+              ),
+            ],
           ),
         ],
       ),

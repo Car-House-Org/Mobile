@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/models/ticket_status.dart';
 import 'package:car_house_app/features/auth/data/models/user_model.dart';
 
 class AuthException implements Exception {
@@ -34,7 +35,7 @@ class MockAuthRepository {
           password: '123456789',
           phoneNumber: '+201012345678',
           dateOfBirth: DateTime(2005, 9, 1),
-          hasActiveTicket: true,
+          ticketStatus: TicketStatus.active,
         ),
       );
     _currentUser = null;
@@ -106,6 +107,38 @@ class MockAuthRepository {
     final updatedUser = activeUser.copyWith(
       phoneNumber: phoneNumber,
       dateOfBirth: dateOfBirth,
+    );
+
+    final index = _users.indexWhere((u) => u.id == activeUser.id);
+    if (index != -1) {
+      _users[index] = updatedUser;
+    }
+    _currentUser = updatedUser;
+    return updatedUser;
+  }
+
+  Future<UserModel> updateProfile({
+    required String firstName,
+    required String lastName,
+    required String phoneNumber,
+    required DateTime dateOfBirth,
+    String? avatarPath,
+    bool clearAvatar = false,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    final activeUser = _currentUser;
+    if (activeUser == null) {
+      throw const AuthException('No active user session');
+    }
+
+    final updatedUser = activeUser.copyWith(
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      phoneNumber: phoneNumber,
+      dateOfBirth: dateOfBirth,
+      avatarPath: avatarPath,
+      clearAvatar: clearAvatar,
     );
 
     final index = _users.indexWhere((u) => u.id == activeUser.id);

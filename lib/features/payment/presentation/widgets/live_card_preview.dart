@@ -1,0 +1,164 @@
+import 'package:car_house_app/core/constants/app_assets.dart';
+import 'package:car_house_app/core/theme/app_colors.dart';
+import 'package:car_house_app/core/theme/app_text_styles.dart';
+import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+class LiveCardPreview extends StatelessWidget {
+  const LiveCardPreview({
+    super.key,
+    required this.brand,
+    required this.formattedNumber,
+    required this.cardHolderName,
+    required this.expiryText,
+  });
+
+  final CardBrand brand;
+  final String formattedNumber;
+  final String cardHolderName;
+  final String expiryText;
+
+  String _displayNumber() {
+    if (formattedNumber.trim().isEmpty) {
+      return '•••• •••• •••• ••••';
+    }
+    return formattedNumber;
+  }
+
+  String _displayHolder() {
+    if (cardHolderName.trim().isEmpty) {
+      return 'CARDHOLDER NAME';
+    }
+    return cardHolderName.trim().toUpperCase();
+  }
+
+  String _displayExpiry() {
+    if (expiryText.trim().isEmpty) {
+      return 'MM/YY';
+    }
+    return expiryText;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 196.h,
+      padding: EdgeInsets.all(20.w),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20.r),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.creditCardStart,
+            AppColors.creditCardEnd,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.brandPrimary.withValues(alpha: 0.22),
+            blurRadius: 20.r,
+            offset: Offset(0, 8.h),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Image.asset(
+                AppAssets.visaChip,
+                width: 38.w,
+                height: 28.h,
+                fit: BoxFit.contain,
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    brand.logoAsset,
+                    height: brand == CardBrand.visa ? 16.h : 22.h,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    brand.label,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.onBrandPrimary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Text(
+            _displayNumber(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.headlineMedium.copyWith(
+              color: AppColors.onBrandPrimary,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 2.0,
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CARDHOLDER',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.onBrandPrimary.withValues(alpha: 0.65),
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      _displayHolder(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelMedium.copyWith(
+                        color: AppColors.onBrandPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'EXPIRES',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.onBrandPrimary.withValues(alpha: 0.65),
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    _displayExpiry(),
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: AppColors.onBrandPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

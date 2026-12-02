@@ -21,6 +21,8 @@ class AppColors {
   static const Color plateCharacters = Color(0xFF0F172A);
   static const Color plateBorder = Color(0xFFCBD5E1);
   static const Color starRating = Color(0xFFF59E0B);
+  static const Color creditCardStart = Color(0xFF0F172A);
+  static const Color creditCardEnd = Color(0xFF0369A1);
 
   static const Color lightBgPrimary = Color(0xFFFFFFFF);
   static const Color lightBgSurface = Color(0xFFF8FAFC);

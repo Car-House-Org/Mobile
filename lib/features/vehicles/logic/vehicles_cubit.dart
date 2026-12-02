@@ -39,11 +39,26 @@ class VehiclesCubit extends Cubit<VehiclesState> {
 }
 
 class AddVehicleCubit extends Cubit<AddVehicleState> {
-  AddVehicleCubit({MockVehicleRepository? repository})
-      : _repository = repository ?? MockVehicleRepository.instance,
-        super(const AddVehicleState());
+  AddVehicleCubit({
+    VehicleModel? vehicleToEdit,
+    MockVehicleRepository? repository,
+  })  : _vehicleToEdit = vehicleToEdit,
+        _repository = repository ?? MockVehicleRepository.instance,
+        super(
+          vehicleToEdit != null
+              ? AddVehicleState(
+                  plateLetters: vehicleToEdit.plateLetters,
+                  plateNumbers: vehicleToEdit.plateNumbers,
+                  selectedColor: vehicleToEdit.color,
+                  isDefault: vehicleToEdit.isDefault,
+                )
+              : const AddVehicleState(),
+        );
 
+  final VehicleModel? _vehicleToEdit;
   final MockVehicleRepository _repository;
+
+  bool get isEditMode => _vehicleToEdit != null;
 
   void updatePlateLetters(String letters) {
     emit(
@@ -96,17 +111,28 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
 
     emit(state.copyWith(status: AddVehicleStatus.saving, clearPlateError: true));
 
-    final vehicle = VehicleModel(
-      id: _repository.nextVehicleId(),
-      userId: userId,
-      plateLetters: state.plateLetters,
-      plateNumbers: state.plateNumbers,
-      model: model.trim(),
-      color: state.selectedColor,
-      isDefault: state.isDefault,
-    );
+    if (_vehicleToEdit != null) {
+      final updated = _vehicleToEdit.copyWith(
+        plateLetters: state.plateLetters,
+        plateNumbers: state.plateNumbers,
+        model: model.trim(),
+        color: state.selectedColor,
+        isDefault: state.isDefault,
+      );
+      await _repository.updateVehicle(updated);
+    } else {
+      final vehicle = VehicleModel(
+        id: _repository.nextVehicleId(),
+        userId: userId,
+        plateLetters: state.plateLetters,
+        plateNumbers: state.plateNumbers,
+        model: model.trim(),
+        color: state.selectedColor,
+        isDefault: state.isDefault,
+      );
+      await _repository.addVehicle(vehicle);
+    }
 
-    await _repository.addVehicle(vehicle);
     if (isClosed) {
       return;
     }

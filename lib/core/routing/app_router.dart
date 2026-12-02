@@ -13,6 +13,11 @@ import 'package:car_house_app/features/home/presentation/screens/garage_details_
 import 'package:car_house_app/features/home/presentation/screens/home_screen.dart';
 import 'package:car_house_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:car_house_app/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
+import 'package:car_house_app/features/payment/presentation/screens/add_edit_card_screen.dart';
+import 'package:car_house_app/features/payment/presentation/screens/payment_methods_screen.dart';
+import 'package:car_house_app/features/profile/presentation/screens/edit_profile_screen.dart';
+import 'package:car_house_app/features/profile/presentation/screens/favorite_garages_screen.dart';
 import 'package:car_house_app/features/profile/presentation/screens/profile_screen.dart';
 import 'package:car_house_app/features/vehicles/presentation/screens/add_vehicle_screen.dart';
 import 'package:car_house_app/features/vehicles/presentation/screens/vehicles_screen.dart';
@@ -51,6 +56,7 @@ class AppRouter {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: Routes.terms,
         builder: (context, state) => const TermsScreen(),
       ),
@@ -59,10 +65,18 @@ class AppRouter {
         builder: (context, state) => const CompleteProfileScreen(),
       ),
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: Routes.addVehicle,
         builder: (context, state) {
-          final isOnboarding = state.extra is bool
-              ? state.extra as bool
+          final extra = state.extra;
+          if (extra is AddVehicleArgs) {
+            return AddVehicleScreen(
+              isOnboardingFlow: extra.isOnboardingFlow,
+              vehicleToEdit: extra.vehicleToEdit,
+            );
+          }
+          final isOnboarding = extra is bool
+              ? extra
               : state.uri.queryParameters['onboarding'] == 'true';
           return AddVehicleScreen(isOnboardingFlow: isOnboarding);
         },
@@ -73,6 +87,31 @@ class AppRouter {
         builder: (context, state) {
           final garageId = state.pathParameters['id'] ?? '';
           return GarageDetailsScreen(garageId: garageId);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.favoriteGarages,
+        builder: (context, state) => const FavoriteGaragesScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.paymentMethods,
+        builder: (context, state) => const PaymentMethodsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.addEditCard,
+        builder: (context, state) {
+          final card = state.extra is PaymentCardModel
+              ? state.extra as PaymentCardModel
+              : null;
+          return AddEditCardScreen(cardToEdit: card);
         },
       ),
       StatefulShellRoute.indexedStack(
@@ -142,9 +181,17 @@ class _MainShellScaffold extends StatelessWidget {
       return;
     }
 
-    final message = sessionState.user.hasActiveTicket
-        ? 'Active parking pass view coming soon'
-        : 'No active parking ticket';
+    final String message;
+    switch (sessionState.user.ticketStatus) {
+      case TicketStatus.active:
+        message = 'Active parking pass view coming soon';
+      case TicketStatus.confirmed:
+        message = 'Confirmed booking QR pass coming soon';
+      case TicketStatus.error:
+        message = 'Ticket session requires attention';
+      case TicketStatus.none:
+        message = 'No active parking ticket';
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -153,8 +200,9 @@ class _MainShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sessionState = context.watch<SessionCubit>().state;
-    final hasActiveTicket = sessionState is SessionAuthenticated &&
-        sessionState.user.hasActiveTicket;
+    final ticketStatus = sessionState is SessionAuthenticated
+        ? sessionState.user.ticketStatus
+        : TicketStatus.none;
 
     return Scaffold(
       extendBody: true,
@@ -164,9 +212,7 @@ class _MainShellScaffold extends StatelessWidget {
         child: CarHouseBottomNavBar(
           currentIndex: navigationShell.currentIndex,
           onTap: _onDestinationSelected,
-          ticketStatus: hasActiveTicket
-              ? TicketStatus.active
-              : TicketStatus.none,
+          ticketStatus: ticketStatus,
           onTicketTap: () => _onTicketTap(context, sessionState),
         ),
       ),

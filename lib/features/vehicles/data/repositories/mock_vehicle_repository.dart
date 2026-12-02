@@ -72,6 +72,55 @@ class MockVehicleRepository {
     return saved;
   }
 
+  Future<VehicleModel> updateVehicle(VehicleModel updatedVehicle) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    final index = _vehicles.indexWhere((v) => v.id == updatedVehicle.id);
+    if (index == -1) {
+      return addVehicle(updatedVehicle);
+    }
+
+    final userVehicles = _vehicles
+        .where((v) => v.userId == updatedVehicle.userId)
+        .toList();
+    var effectiveDefault = updatedVehicle.isDefault;
+
+    if (userVehicles.length == 1) {
+      effectiveDefault = true;
+    }
+
+    if (effectiveDefault) {
+      for (var i = 0; i < _vehicles.length; i++) {
+        if (_vehicles[i].userId == updatedVehicle.userId &&
+            _vehicles[i].id != updatedVehicle.id &&
+            _vehicles[i].isDefault) {
+          _vehicles[i] = _vehicles[i].copyWith(isDefault: false);
+        }
+      }
+    }
+
+    final saved = updatedVehicle.copyWith(isDefault: effectiveDefault);
+    _vehicles[index] = saved;
+
+    final hasAnyDefault = _vehicles.any(
+      (v) => v.userId == updatedVehicle.userId && v.isDefault,
+    );
+    if (!hasAnyDefault) {
+      final firstOtherIndex = _vehicles.indexWhere(
+        (v) => v.userId == updatedVehicle.userId && v.id != updatedVehicle.id,
+      );
+      if (firstOtherIndex != -1) {
+        _vehicles[firstOtherIndex] =
+            _vehicles[firstOtherIndex].copyWith(isDefault: true);
+      } else {
+        _vehicles[index] = saved.copyWith(isDefault: true);
+      }
+    }
+
+    changes.value++;
+    return _vehicles[index];
+  }
+
   Future<void> deleteVehicle(String vehicleId) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
