@@ -26,12 +26,8 @@ class CarHouseApp extends StatelessWidget {
         BlocProvider<ThemeCubit>(
           create: (_) => ThemeCubit(prefs: sharedPreferences)..loadTheme(),
         ),
-        BlocProvider<SessionCubit>(
-          create: (_) => SessionCubit(),
-        ),
-        BlocProvider<HomeCubit>(
-          create: (_) => HomeCubit(),
-        ),
+        BlocProvider<SessionCubit>(create: (_) => SessionCubit()),
+        BlocProvider<HomeCubit>(create: (_) => HomeCubit()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),

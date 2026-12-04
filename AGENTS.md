@@ -15,6 +15,12 @@
 - Use `flutter_screenutil` (`.w`, `.h`, `.sp`, `.r`) for responsive sizing.
 - Use `iconsax_plus` (`IconsaxPlusLinear`, `IconsaxPlusBold`, `IconsaxPlusBroken`) for all UI icons instead of default Material `Icons`.
 
+## Memory & Token Optimization Rules
+- **Check Memory First:** At the start of any new chat or task, call `search_nodes` or `read_graph` from the `memory` MCP server to retrieve project architecture, completed features, and file paths instead of scanning the codebase.
+- **Update Memory on Completion:** After finishing any feature, architectural change, or bug fix, record the updated state using `create_entities` / `add_observations` in the `memory` MCP server so future sessions don't need to re-read modified files.
+- **Minimal Reads:** Read only the specific lines or functions needed for the current task. Never read entire large files unless explicitly requested.
+
+
 ## Code Style
 - Always use package imports (`package:<app_name>/...`) instead of relative imports (`../`).
 - Do not add code comments unless explicitly requested.

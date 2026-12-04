@@ -1,11 +1,30 @@
 import 'package:car_house_app/features/home/data/models/review_model.dart';
 import 'package:equatable/equatable.dart';
+import 'package:latlong2/latlong.dart';
+
+class SupportedArea extends Equatable {
+  const SupportedArea({
+    required this.name,
+    required this.center,
+    this.isAllAreas = false,
+  });
+
+  final String name;
+  final LatLng center;
+  final bool isAllAreas;
+
+  @override
+  List<Object?> get props => [name, center, isAllAreas];
+}
 
 class GarageModel extends Equatable {
   const GarageModel({
     required this.id,
     required this.name,
     required this.city,
+    required this.area,
+    required this.latitude,
+    required this.longitude,
     required this.distanceKm,
     required this.availableSpots,
     required this.totalSpots,
@@ -20,6 +39,9 @@ class GarageModel extends Equatable {
   final String id;
   final String name;
   final String city;
+  final String area;
+  final double latitude;
+  final double longitude;
   final double distanceKm;
   final int availableSpots;
   final int totalSpots;
@@ -32,11 +54,52 @@ class GarageModel extends Equatable {
 
   bool get isFull => availableSpots <= 0;
 
+  LatLng get coordinates => LatLng(latitude, longitude);
+
+  GarageModel copyWith({
+    String? id,
+    String? name,
+    String? city,
+    String? area,
+    double? latitude,
+    double? longitude,
+    double? distanceKm,
+    int? availableSpots,
+    int? totalSpots,
+    int? pricePerHour,
+    double? rating,
+    String? imagePath,
+    bool? isNetworkImage,
+    List<String>? facilities,
+    List<ReviewModel>? reviews,
+  }) {
+    return GarageModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      city: city ?? this.city,
+      area: area ?? this.area,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      distanceKm: distanceKm ?? this.distanceKm,
+      availableSpots: availableSpots ?? this.availableSpots,
+      totalSpots: totalSpots ?? this.totalSpots,
+      pricePerHour: pricePerHour ?? this.pricePerHour,
+      rating: rating ?? this.rating,
+      imagePath: imagePath ?? this.imagePath,
+      isNetworkImage: isNetworkImage ?? this.isNetworkImage,
+      facilities: facilities ?? this.facilities,
+      reviews: reviews ?? this.reviews,
+    );
+  }
+
   @override
   List<Object?> get props => [
         id,
         name,
         city,
+        area,
+        latitude,
+        longitude,
         distanceKm,
         availableSpots,
         totalSpots,

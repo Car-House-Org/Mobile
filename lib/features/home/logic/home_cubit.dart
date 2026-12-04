@@ -1,34 +1,266 @@
+import 'package:car_house_app/core/services/location_service.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/repositories/mock_garage_repository.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:latlong2/latlong.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit({MockGarageRepository? repository})
-      : _repository = repository ?? MockGarageRepository.instance,
+  HomeCubit({
+    MockGarageRepository? repository,
+    LocationService? locationService,
+  })  : _repository = repository ?? MockGarageRepository.instance,
+        _locationService = locationService ?? LocationService.instance,
         super(const HomeState()) {
     loadGarages();
+    detectCurrentLocation(silent: true);
   }
 
   final MockGarageRepository _repository;
+  final LocationService _locationService;
 
   void loadGarages() {
     final garages = _repository.getGarages();
-    final filtered = _applyQueryAndFilter(
+    final filtered = _applyPipeline(
       garages: garages,
+      selectedArea: state.selectedArea,
       query: state.searchQuery,
       filter: state.selectedFilter,
     );
     emit(state.copyWith(allGarages: garages, filteredGarages: filtered));
   }
 
-  void updateSearchQuery(String query) {
-    final filtered = _applyQueryAndFilter(
+  void toggleMapView() {
+    final nextIsMap = !state.isMapView;
+    emit(
+      state.copyWith(
+        isMapView: nextIsMap,
+        clearSelectedMapGarage: !nextIsMap,
+      ),
+    );
+  }
+
+  void selectMapGarage(String? garageId) {
+    if (garageId == null) {
+      emit(state.copyWith(clearSelectedMapGarage: true));
+      return;
+    }
+
+    final garage = state.garageById(garageId);
+    if (garage == null) {
+      return;
+    }
+
+    final offsetCenter = LatLng(garage.latitude - 0.0022, garage.longitude);
+    emit(
+      state.copyWith(
+        selectedMapGarageId: garageId,
+        mapCenter: offsetCenter,
+        mapZoom: state.mapZoom < 14.0 ? 14.5 : state.mapZoom,
+        mapCameraRevision: state.mapCameraRevision + 1,
+      ),
+    );
+  }
+
+  void openGarageOnMap(GarageModel garage) {
+    final targetArea = state.selectedArea == MockGarageRepository.allAreas ||
+            state.selectedArea == garage.area
+        ? state.selectedArea
+        : garage.area;
+    final filtered = _applyPipeline(
       garages: state.allGarages,
+      selectedArea: targetArea,
+      query: '',
+      filter: GarageFilter.nearest,
+    );
+
+    emit(
+      state.copyWith(
+        isMapView: true,
+        selectedArea: targetArea,
+        headerLocationLabel: targetArea,
+        searchQuery: '',
+        selectedFilter: GarageFilter.nearest,
+        filteredGarages: filtered,
+        selectedMapGarageId: garage.id,
+        mapCenter: LatLng(garage.latitude - 0.002, garage.longitude),
+        mapZoom: 15.2,
+        mapCameraRevision: state.mapCameraRevision + 1,
+      ),
+    );
+  }
+
+  void selectArea(String areaName) {
+    final areaInfo = _repository.getSupportedArea(areaName);
+    final zoom = areaInfo.isAllAreas ? 11.3 : 13.8;
+    final filtered = _applyPipeline(
+      garages: state.allGarages,
+      selectedArea: areaInfo.name,
+      query: state.searchQuery,
+      filter: state.selectedFilter,
+    );
+
+    emit(
+      state.copyWith(
+        selectedArea: areaInfo.name,
+        headerLocationLabel: areaInfo.name,
+        mapCenter: areaInfo.center,
+        mapZoom: zoom,
+        mapCameraRevision: state.mapCameraRevision + 1,
+        clearSelectedMapGarage: true,
+        filteredGarages: filtered,
+      ),
+    );
+  }
+
+  Future<void> recenterMap() async {
+    final userCoords = state.userCoordinates;
+    if (userCoords != null) {
+      emit(
+        state.copyWith(
+          mapCenter: userCoords,
+          mapZoom: 14.2,
+          mapCameraRevision: state.mapCameraRevision + 1,
+        ),
+      );
+      return;
+    }
+    await detectCurrentLocation(silent: false);
+  }
+
+  Future<void> detectCurrentLocation({bool silent = false}) async {
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(isLocating: true));
+
+    final result = await _locationService.getCurrentLocation();
+    if (isClosed) {
+      return;
+    }
+
+    if (result.isSuccess && result.coordinates != null) {
+      final userCoords = result.coordinates!;
+      final updatedGarages = state.allGarages
+          .map(
+            (g) => g.copyWith(
+              distanceKm: _locationService.calculateDistanceKm(
+                userCoords,
+                g.coordinates,
+              ),
+            ),
+          )
+          .toList();
+
+      SupportedArea closestArea = MockGarageRepository.supportedAreas.first;
+      var minAreaDist = double.infinity;
+      for (final area in MockGarageRepository.supportedAreas) {
+        if (area.isAllAreas) {
+          continue;
+        }
+        final dist = _locationService.calculateDistanceKm(
+          userCoords,
+          area.center,
+        );
+        if (dist < minAreaDist) {
+          minAreaDist = dist;
+          closestArea = area;
+        }
+      }
+
+      final targetArea = minAreaDist <= 15.0
+          ? closestArea.name
+          : MockGarageRepository.allAreas;
+      final displayLabel = result.resolvedAreaName ?? closestArea.name;
+      final filtered = _applyPipeline(
+        garages: updatedGarages,
+        selectedArea: targetArea,
+        query: state.searchQuery,
+        filter: state.selectedFilter,
+      );
+
+      emit(
+        state.copyWith(
+          isLocating: false,
+          userCoordinates: userCoords,
+          allGarages: updatedGarages,
+          filteredGarages: filtered,
+          selectedArea: targetArea,
+          headerLocationLabel: displayLabel,
+          mapCenter: userCoords,
+          mapZoom: minAreaDist <= 15.0 ? 13.8 : 11.8,
+          mapCameraRevision: state.mapCameraRevision + 1,
+          clearSelectedMapGarage: true,
+          locationMessage: silent ? null : 'Location set to $displayLabel',
+          locationMessageId:
+              silent ? state.locationMessageId : state.locationMessageId + 1,
+        ),
+      );
+      return;
+    }
+
+    final fallbackArea = _repository.getSupportedArea(
+      MockGarageRepository.elShoroukArea,
+    );
+    final fallbackFiltered = _applyPipeline(
+      garages: state.allGarages,
+      selectedArea: fallbackArea.name,
+      query: state.searchQuery,
+      filter: state.selectedFilter,
+    );
+
+    String? feedback;
+    if (result.isOutsideSupportedRegion) {
+      feedback =
+          'Detected location is outside Egypt — showing El Shorouk City garages.';
+    } else if (!silent) {
+      switch (result.status) {
+        case LocationStatus.serviceDisabled:
+          feedback =
+              'Location services are disabled — showing El Shorouk City.';
+        case LocationStatus.permissionDenied:
+        case LocationStatus.permissionDeniedForever:
+          feedback =
+              'Location permission denied — showing El Shorouk City.';
+        case LocationStatus.unavailable:
+        case LocationStatus.outsideSupportedRegion:
+        case LocationStatus.success:
+          feedback = 'Unable to detect GPS location — showing El Shorouk City.';
+      }
+    }
+
+    emit(
+      state.copyWith(
+        isLocating: false,
+        selectedArea: fallbackArea.name,
+        headerLocationLabel: fallbackArea.name,
+        mapCenter: fallbackArea.center,
+        mapZoom: 13.8,
+        mapCameraRevision:
+            silent ? state.mapCameraRevision : state.mapCameraRevision + 1,
+        filteredGarages: fallbackFiltered,
+        locationMessage: feedback,
+        locationMessageId: feedback != null
+            ? state.locationMessageId + 1
+            : state.locationMessageId,
+      ),
+    );
+  }
+
+  void updateSearchQuery(String query) {
+    final filtered = _applyPipeline(
+      garages: state.allGarages,
+      selectedArea: state.selectedArea,
       query: query,
       filter: state.selectedFilter,
     );
-    emit(state.copyWith(searchQuery: query, filteredGarages: filtered));
+    emit(
+      state.copyWith(
+        searchQuery: query,
+        filteredGarages: filtered,
+        clearSelectedMapGarage: true,
+      ),
+    );
   }
 
   void clearSearch() {
@@ -39,12 +271,19 @@ class HomeCubit extends Cubit<HomeState> {
     if (filter == state.selectedFilter) {
       return;
     }
-    final filtered = _applyQueryAndFilter(
+    final filtered = _applyPipeline(
       garages: state.allGarages,
+      selectedArea: state.selectedArea,
       query: state.searchQuery,
       filter: filter,
     );
-    emit(state.copyWith(selectedFilter: filter, filteredGarages: filtered));
+    emit(
+      state.copyWith(
+        selectedFilter: filter,
+        filteredGarages: filtered,
+        clearSelectedMapGarage: true,
+      ),
+    );
   }
 
   void toggleFavorite(String garageId) {
@@ -57,20 +296,29 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(favoriteGarageIds: updated));
   }
 
-  static List<GarageModel> _applyQueryAndFilter({
+  static List<GarageModel> _applyPipeline({
     required List<GarageModel> garages,
+    required String selectedArea,
     required String query,
     required GarageFilter filter,
   }) {
     final normalizedQuery = query.trim().toLowerCase();
 
     final result = garages.where((garage) {
+      final matchesArea = selectedArea == MockGarageRepository.allAreas ||
+          garage.area == selectedArea;
+      if (!matchesArea) {
+        return false;
+      }
+
       final matchesQuery = normalizedQuery.isEmpty ||
           garage.name.toLowerCase().contains(normalizedQuery) ||
+          garage.area.toLowerCase().contains(normalizedQuery) ||
           garage.city.toLowerCase().contains(normalizedQuery);
       if (!matchesQuery) {
         return false;
       }
+
       if (filter == GarageFilter.available) {
         return garage.availableSpots > 0;
       }

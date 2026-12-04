@@ -32,12 +32,9 @@ class GarageDetailsScreen extends StatelessWidget {
     }
   }
 
-  void _onOpenInMap(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Map directions coming soon')),
-      );
+  void _onOpenInMap(BuildContext context, GarageModel garage) {
+    context.read<HomeCubit>().openGarageOnMap(garage);
+    _onBack(context);
   }
 
   void _onBookNow(BuildContext context) {
@@ -200,7 +197,8 @@ class GarageDetailsScreen extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.largeGap),
             StaticMapPreviewCard(
-              onOpenMapTap: () => _onOpenInMap(context),
+              coordinates: garage.coordinates,
+              onOpenMapTap: () => _onOpenInMap(context, garage),
             ),
             SizedBox(height: AppSpacing.largeGap),
             Text('Facilities', style: textTheme.titleMedium),

@@ -9,20 +9,24 @@ class GarageFilterChips extends StatelessWidget {
     super.key,
     required this.selectedFilter,
     required this.onFilterSelected,
+    this.elevated = false,
   });
 
   final GarageFilter selectedFilter;
   final ValueChanged<GarageFilter> onFilterSelected;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SizedBox(
       height: 38.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: elevated ? Clip.none : Clip.hardEdge,
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontalPadding,
         ),
@@ -32,31 +36,49 @@ class GarageFilterChips extends StatelessWidget {
           final filter = GarageFilter.values[index];
           final isSelected = filter == selectedFilter;
 
-          return Material(
-            color: isSelected ? palette.brandPrimary : palette.bgSurface,
-            borderRadius: BorderRadius.circular(100.r),
-            child: InkWell(
-              onTap: () => onFilterSelected(filter),
+          return DecoratedBox(
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100.r),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(100.r),
-                  border: Border.all(
-                    color: isSelected
-                        ? palette.brandPrimary
-                        : palette.borderSubtle,
-                    width: 1,
-                  ),
+              boxShadow: elevated
+                  ? [
+                      BoxShadow(
+                        color: AppColors.shadow.withValues(
+                          alpha: isDark ? 0.35 : 0.10,
+                        ),
+                        blurRadius: 10.r,
+                        offset: Offset(0, 3.h),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: isSelected ? palette.brandPrimary : palette.bgSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(100.r),
+                side: BorderSide(
+                  color: isSelected
+                      ? palette.brandPrimary
+                      : palette.borderSubtle,
+                  width: 1,
                 ),
-                alignment: Alignment.center,
-                child: Text(
-                  filter.label,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: isSelected
-                        ? AppColors.onBrandPrimary
-                        : palette.textSecondary,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+              child: InkWell(
+                onTap: () => onFilterSelected(filter),
+                borderRadius: BorderRadius.circular(100.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Center(
+                    child: Text(
+                      filter.label,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: isSelected
+                            ? AppColors.onBrandPrimary
+                            : palette.textSecondary,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
               ),

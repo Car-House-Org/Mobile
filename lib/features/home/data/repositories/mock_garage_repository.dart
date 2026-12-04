@@ -1,11 +1,39 @@
 import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/models/review_model.dart';
+import 'package:latlong2/latlong.dart';
 
 class MockGarageRepository {
   MockGarageRepository._();
 
   static final MockGarageRepository instance = MockGarageRepository._();
+
+  static const String elShoroukArea = 'El Shorouk City';
+  static const String nasrCityArea = 'Nasr City';
+  static const String newCairoArea = 'New Cairo';
+  static const String allAreas = 'All Areas';
+
+  static const LatLng defaultCenter = LatLng(30.1219, 31.6060);
+
+  static const List<SupportedArea> supportedAreas = [
+    SupportedArea(
+      name: elShoroukArea,
+      center: LatLng(30.1219, 31.6060),
+    ),
+    SupportedArea(
+      name: nasrCityArea,
+      center: LatLng(30.0561, 31.3301),
+    ),
+    SupportedArea(
+      name: newCairoArea,
+      center: LatLng(30.0074, 31.4913),
+    ),
+    SupportedArea(
+      name: allAreas,
+      center: LatLng(30.0620, 31.4760),
+      isAllAreas: true,
+    ),
+  ];
 
   static const List<String> _standardFacilities = [
     'Covered',
@@ -17,7 +45,10 @@ class MockGarageRepository {
     const GarageModel(
       id: 'garage_1',
       name: 'El Shorouk Garage',
-      city: 'El Shorouk City',
+      city: elShoroukArea,
+      area: elShoroukArea,
+      latitude: 30.1235,
+      longitude: 31.6078,
       distanceKm: 1.5,
       availableSpots: 14,
       totalSpots: 60,
@@ -53,7 +84,10 @@ class MockGarageRepository {
     const GarageModel(
       id: 'garage_2',
       name: 'Sky Plaza Parking',
-      city: 'El Shorouk City',
+      city: elShoroukArea,
+      area: elShoroukArea,
+      latitude: 30.1186,
+      longitude: 31.6012,
       distanceKm: 1.9,
       availableSpots: 8,
       totalSpots: 45,
@@ -83,7 +117,10 @@ class MockGarageRepository {
     const GarageModel(
       id: 'garage_3',
       name: 'Panorama Mall Garage',
-      city: 'El Shorouk City',
+      city: elShoroukArea,
+      area: elShoroukArea,
+      latitude: 30.1282,
+      longitude: 31.6145,
       distanceKm: 2.7,
       availableSpots: 0,
       totalSpots: 80,
@@ -112,15 +149,17 @@ class MockGarageRepository {
           id: 'rev_3_3',
           reviewerName: 'Omar Farouk',
           rating: 5,
-          comment:
-              'Best smart gate setup in El Shorouk. Zero waiting at exit.',
+          comment: 'Best smart gate setup in El Shorouk. Zero waiting at exit.',
         ),
       ],
     ),
     const GarageModel(
       id: 'garage_4',
       name: 'City Center Parking',
-      city: 'El Shorouk City',
+      city: elShoroukArea,
+      area: elShoroukArea,
+      latitude: 30.1142,
+      longitude: 31.6128,
       distanceKm: 3.5,
       availableSpots: 19,
       totalSpots: 50,
@@ -150,7 +189,10 @@ class MockGarageRepository {
     const GarageModel(
       id: 'garage_5',
       name: 'Green Plaza Parking',
-      city: 'El Shorouk City',
+      city: elShoroukArea,
+      area: elShoroukArea,
+      latitude: 30.1315,
+      longitude: 31.5965,
       distanceKm: 4.2,
       availableSpots: 5,
       totalSpots: 40,
@@ -176,9 +218,210 @@ class MockGarageRepository {
         ),
       ],
     ),
+    const GarageModel(
+      id: 'garage_6',
+      name: 'Citystars Smart Garage',
+      city: nasrCityArea,
+      area: nasrCityArea,
+      latitude: 30.0729,
+      longitude: 31.3458,
+      distanceKm: 1.2,
+      availableSpots: 22,
+      totalSpots: 120,
+      pricePerHour: 30,
+      rating: 4.9,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_6_1',
+          reviewerName: 'Tarek Nabil',
+          rating: 5,
+          comment:
+              'Multi-floor smart guidance makes mall parking effortless even on Fridays.',
+        ),
+        ReviewModel(
+          id: 'rev_6_2',
+          reviewerName: 'Rana Sherif',
+          rating: 4.8,
+          comment:
+              'Instant LPR barrier opening and super clean VIP floor access.',
+        ),
+      ],
+    ),
+    const GarageModel(
+      id: 'garage_7',
+      name: 'Abbas El Akkad Parking',
+      city: nasrCityArea,
+      area: nasrCityArea,
+      latitude: 30.0588,
+      longitude: 31.3372,
+      distanceKm: 1.8,
+      availableSpots: 6,
+      totalSpots: 40,
+      pricePerHour: 20,
+      rating: 4.5,
+      imagePath:
+          'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&w=800&q=80',
+      isNetworkImage: true,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_7_1',
+          reviewerName: 'Hazem Reda',
+          rating: 4.5,
+          comment:
+              'Lifesaver on Abbas El Akkad Street where street parking is impossible.',
+        ),
+        ReviewModel(
+          id: 'rev_7_2',
+          reviewerName: 'Aya Mamdouh',
+          rating: 4.6,
+          comment: 'Safe, well-monitored covered floors right by the shops.',
+        ),
+      ],
+    ),
+    const GarageModel(
+      id: 'garage_8',
+      name: 'Genena Mall Garage',
+      city: nasrCityArea,
+      area: nasrCityArea,
+      latitude: 30.0615,
+      longitude: 31.3254,
+      distanceKm: 2.4,
+      availableSpots: 0,
+      totalSpots: 55,
+      pricePerHour: 25,
+      rating: 4.6,
+      imagePath:
+          'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80',
+      isNetworkImage: true,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_8_1',
+          reviewerName: 'Mostafa Gamal',
+          rating: 4.7,
+          comment:
+              'Great central Nasr City location, book early before evening peak hours.',
+        ),
+        ReviewModel(
+          id: 'rev_8_2',
+          reviewerName: 'Nadine Fathy',
+          rating: 4.5,
+          comment: 'Smooth QR entry and helpful attendants near the elevators.',
+        ),
+      ],
+    ),
+    const GarageModel(
+      id: 'garage_9',
+      name: 'Point 90 Garage',
+      city: newCairoArea,
+      area: newCairoArea,
+      latitude: 30.0204,
+      longitude: 31.4946,
+      distanceKm: 1.4,
+      availableSpots: 17,
+      totalSpots: 90,
+      pricePerHour: 30,
+      rating: 4.8,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_9_1',
+          reviewerName: 'Seif El Din',
+          rating: 4.9,
+          comment:
+              'Right across from AUC gate. Fast smart gate entry and spacious bays.',
+        ),
+        ReviewModel(
+          id: 'rev_9_2',
+          reviewerName: 'Farah Alaa',
+          rating: 4.7,
+          comment: 'Love reserving my floor before heading to the cinema.',
+        ),
+      ],
+    ),
+    const GarageModel(
+      id: 'garage_10',
+      name: 'Cairo Festival Parking',
+      city: newCairoArea,
+      area: newCairoArea,
+      latitude: 30.0286,
+      longitude: 31.4082,
+      distanceKm: 2.6,
+      availableSpots: 31,
+      totalSpots: 150,
+      pricePerHour: 35,
+      rating: 4.9,
+      imagePath:
+          'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=800&q=80',
+      isNetworkImage: true,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_10_1',
+          reviewerName: 'Khaled Mansour',
+          rating: 5,
+          comment:
+              'Huge modern underground levels with crystal-clear floor signage.',
+        ),
+        ReviewModel(
+          id: 'rev_10_2',
+          reviewerName: 'Laila Hany',
+          rating: 4.8,
+          comment: 'Zero paper tickets and instant digital checkout.',
+        ),
+      ],
+    ),
+    const GarageModel(
+      id: 'garage_11',
+      name: 'Concord Plaza Garage',
+      city: newCairoArea,
+      area: newCairoArea,
+      latitude: 30.0172,
+      longitude: 31.4795,
+      distanceKm: 2.1,
+      availableSpots: 4,
+      totalSpots: 45,
+      pricePerHour: 25,
+      rating: 4.7,
+      imagePath:
+          'https://images.unsplash.com/photo-1470224114660-3f6686c562eb?auto=format&fit=crop&w=800&q=80',
+      isNetworkImage: true,
+      facilities: _standardFacilities,
+      reviews: [
+        ReviewModel(
+          id: 'rev_11_1',
+          reviewerName: 'sherif Ashraf',
+          rating: 4.7,
+          comment:
+              'Super convenient South 90th spot with shaded underground parking.',
+        ),
+        ReviewModel(
+          id: 'rev_11_2',
+          reviewerName: 'Menna Wael',
+          rating: 4.6,
+          comment: 'Quick entry and very secure late at night.',
+        ),
+      ],
+    ),
   ];
 
-  List<GarageModel> getGarages() => List<GarageModel>.unmodifiable(_seededGarages);
+  List<GarageModel> getGarages() =>
+      List<GarageModel>.unmodifiable(_seededGarages);
+
+  SupportedArea getSupportedArea(String areaName) {
+    for (final area in supportedAreas) {
+      if (area.name == areaName) {
+        return area;
+      }
+    }
+    return supportedAreas.first;
+  }
 
   GarageModel? getGarageById(String id) {
     for (final garage in _seededGarages) {

@@ -31,17 +31,44 @@ void main() {
 
       expect(find.byIcon(Icons.star_rounded), findsWidgets);
       expect(find.byIcon(IconsaxPlusBold.star_1), findsNothing);
+      expect(find.text('El Shorouk City'), findsOneWidget);
+
+      await tester.tap(find.text('El Shorouk City'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Location'), findsOneWidget);
+      expect(find.text('Use Current Location'), findsOneWidget);
+      await tester.tap(find.text('Nasr City'));
+      await tester.pumpAndSettle();
+      expect(find.text('Citystars Smart Garage'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusBold.map_1));
+      await tester.pumpAndSettle();
+      expect(find.text('30 EGP'), findsOneWidget);
+      await tester.tap(find.text('30 EGP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Citystars Smart Garage'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusBold.element_3));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Nasr City'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('El Shorouk City'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Panorama Mall Garage'));
       await tester.pumpAndSettle();
       expect(find.text('Garage Details'), findsOneWidget);
+      expect(find.text('Open in Map'), findsOneWidget);
 
       await tester.tap(find.byIcon(IconsaxPlusLinear.heart));
       await tester.pumpAndSettle();
       expect(find.byIcon(IconsaxPlusBold.heart), findsOneWidget);
 
-      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
+      await tester.tap(find.text('Open in Map'));
       await tester.pumpAndSettle();
+      expect(find.text('Panorama Mall Garage'), findsOneWidget);
+      expect(find.byIcon(IconsaxPlusBold.element_3), findsOneWidget);
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
