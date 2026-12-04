@@ -1,6 +1,7 @@
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
+import 'package:car_house_app/features/payment/presentation/widgets/card_brand_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -43,23 +44,9 @@ class SavedPaymentCardTile extends StatelessWidget {
                   runSpacing: 6.h,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 5.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.brandPrimary.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Text(
-                        card.brand.label,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: palette.brandPrimary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
+                    CardBrandLogo(
+                      brand: card.brand,
+                      compact: true,
                     ),
                     if (card.isDefault)
                       Container(

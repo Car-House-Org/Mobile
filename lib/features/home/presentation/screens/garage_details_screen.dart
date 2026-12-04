@@ -2,7 +2,9 @@ import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/repositories/mock_garage_repository.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
@@ -37,34 +39,33 @@ class GarageDetailsScreen extends StatelessWidget {
     _onBack(context);
   }
 
-  void _onBookNow(BuildContext context) {
+  void _onBookNow(BuildContext context, GarageModel garage) {
+    if (garage.isFull) {
+      return;
+    }
     final isAuthenticated = context.read<SessionCubit>().isAuthenticated;
     if (!isAuthenticated) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Please sign in to book a parking spot'),
-          ),
-        );
+      AppSnackBar.showInfo(context, 'Please sign in to book a parking spot');
       context.push(Routes.signIn);
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Floor selection & booking flow coming next!'),
-        ),
+    if (context.read<BookingCubit>().state.hasActiveBooking) {
+      AppSnackBar.showWarning(
+        context,
+        'You already have an active booking. Complete or cancel it first.',
       );
+      return;
+    }
+
+    context.push(Routes.selectFloorPath(garage.id));
   }
 
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final garage = context.read<HomeCubit>().state.garageById(garageId) ??
+    final garage = context.watch<HomeCubit>().state.garageById(garageId) ??
         MockGarageRepository.instance.getGarageById(garageId);
 
     if (garage == null) {
@@ -183,7 +184,7 @@ class GarageDetailsScreen extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: isFull
-                        ? 'Full ▸ 0 spots left'
+                        ? 'Full • 0 spots left'
                         : 'Available • ${garage.availableSpots} spots left',
                     style: textTheme.labelMedium?.copyWith(
                       color: isFull
@@ -222,7 +223,7 @@ class GarageDetailsScreen extends StatelessWidget {
       ),
       bottomNavigationBar: _GarageDetailsBottomBar(
         garage: garage,
-        onBookNow: () => _onBookNow(context),
+        onBookNow: () => _onBookNow(context, garage),
       ),
     );
   }

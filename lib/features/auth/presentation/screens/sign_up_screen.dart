@@ -2,6 +2,7 @@ import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/features/auth/logic/auth_cubit.dart';
@@ -82,9 +83,7 @@ class _SignUpViewState extends State<_SignUpView> {
           context.go(Routes.completeProfile);
         } else if (state.status == AuthStatus.failure &&
             state.errorMessage != null) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          AppSnackBar.showError(context, state.errorMessage!);
         }
       },
       child: Scaffold(

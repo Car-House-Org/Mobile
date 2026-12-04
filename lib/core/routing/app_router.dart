@@ -2,13 +2,18 @@ import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/carhouse_bottom_nav_bar.dart';
 import 'package:car_house_app/features/auth/presentation/screens/complete_profile_screen.dart';
 import 'package:car_house_app/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:car_house_app/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:car_house_app/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:car_house_app/features/auth/presentation/screens/terms_screen.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
+import 'package:car_house_app/features/bookings/presentation/screens/active_ticket_screen.dart';
+import 'package:car_house_app/features/bookings/presentation/screens/booking_checkout_screen.dart';
 import 'package:car_house_app/features/bookings/presentation/screens/bookings_screen.dart';
+import 'package:car_house_app/features/bookings/presentation/screens/select_floor_screen.dart';
 import 'package:car_house_app/features/home/presentation/screens/garage_details_screen.dart';
 import 'package:car_house_app/features/home/presentation/screens/home_screen.dart';
 import 'package:car_house_app/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -114,6 +119,27 @@ class AppRouter {
           return AddEditCardScreen(cardToEdit: card);
         },
       ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.selectFloor,
+        builder: (context, state) {
+          final garageId = state.pathParameters['garageId'] ?? '';
+          return SelectFloorScreen(garageId: garageId);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.bookingCheckout,
+        builder: (context, state) {
+          final args = state.extra as BookingCheckoutArgs;
+          return BookingCheckoutScreen(args: args);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.activeTicket,
+        builder: (context, state) => const ActiveTicketScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             _MainShellScaffold(navigationShell: navigationShell),
@@ -170,31 +196,21 @@ class _MainShellScaffold extends StatelessWidget {
 
   void _onTicketTap(BuildContext context, SessionState sessionState) {
     if (sessionState is! SessionAuthenticated) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Sign in to access your active parking ticket'),
-          ),
-        );
+      AppSnackBar.showInfo(
+        context,
+        'Sign in to access your active parking ticket',
+      );
       context.push(Routes.signIn);
       return;
     }
 
-    final String message;
-    switch (sessionState.user.ticketStatus) {
-      case TicketStatus.active:
-        message = 'Active parking pass view coming soon';
-      case TicketStatus.confirmed:
-        message = 'Confirmed booking QR pass coming soon';
-      case TicketStatus.error:
-        message = 'Ticket session requires attention';
-      case TicketStatus.none:
-        message = 'No active parking ticket';
+    if (context.read<BookingCubit>().state.hasActiveBooking) {
+      context.push(Routes.activeTicket);
+      return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+
+    navigationShell.goBranch(1);
+    AppSnackBar.showInfo(context, 'No active ticket right now');
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
@@ -107,17 +108,12 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == SaveCardStatus.saved) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  _isEditMode
-                      ? 'Card updated successfully'
-                      : 'Card saved successfully',
-                ),
-              ),
-            );
+          AppSnackBar.showSuccess(
+            context,
+            _isEditMode
+                ? 'Card updated successfully'
+                : 'Card saved successfully',
+          );
           if (context.canPop()) {
             context.pop(true);
           } else {

@@ -10,6 +10,7 @@ class CustomTextField extends StatelessWidget {
     required this.hintText,
     this.label,
     this.prefixIcon,
+    this.prefixIconColor,
     this.suffixIcon,
     this.obscureText = false,
     this.readOnly = false,
@@ -25,6 +26,7 @@ class CustomTextField extends StatelessWidget {
   final String? label;
   final String hintText;
   final IconData? prefixIcon;
+  final Color? prefixIconColor;
   final Widget? suffixIcon;
   final bool obscureText;
   final bool readOnly;
@@ -66,7 +68,11 @@ class CustomTextField extends StatelessWidget {
         fillColor: palette.bgSurface,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, size: 20.r, color: palette.textSecondary)
+            ? Icon(
+                prefixIcon,
+                size: 20.r,
+                color: prefixIconColor ?? palette.textSecondary,
+              )
             : null,
         suffixIcon: suffixIcon,
         border: defaultBorder,

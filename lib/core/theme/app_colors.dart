@@ -23,6 +23,16 @@ class AppColors {
   static const Color starRating = Color(0xFFF59E0B);
   static const Color creditCardStart = Color(0xFF0F172A);
   static const Color creditCardEnd = Color(0xFF0369A1);
+  static const Color visaCardStart = Color(0xFF0A192F);
+  static const Color visaCardEnd = Color(0xFF0077B6);
+  static const Color mastercardCardStart = Color(0xFF141416);
+  static const Color mastercardCardEnd = Color(0xFF2D2422);
+  static const Color meezaCardStart = Color(0xFF1B1438);
+  static const Color meezaCardEnd = Color(0xFF0F3D3E);
+  static const Color meezaAccent = Color(0xFF2DD4BF);
+  static const Color mastercardRed = Color(0xFFEB001B);
+  static const Color mastercardAmber = Color(0xFFF79E1B);
+  static const Color mastercardBlend = Color(0xFFFF5F00);
 
   static const Color lightBgPrimary = Color(0xFFFFFFFF);
   static const Color lightBgSurface = Color(0xFFF8FAFC);

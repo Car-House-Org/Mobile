@@ -2,6 +2,7 @@ import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/core/widgets/onboarding_step_progress.dart';
@@ -123,11 +124,7 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
       listener: (context, state) {
         if (state.status == AddVehicleStatus.saved) {
           if (_isEditMode) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                const SnackBar(content: Text('Vehicle updated successfully')),
-              );
+            AppSnackBar.showSuccess(context, 'Vehicle updated successfully');
           }
           if (widget.isOnboardingFlow) {
             context.go(Routes.home);

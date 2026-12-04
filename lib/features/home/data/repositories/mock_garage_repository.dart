@@ -1,10 +1,13 @@
 import 'package:car_house_app/core/constants/app_assets.dart';
+import 'package:car_house_app/features/home/data/models/floor_model.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/models/review_model.dart';
 import 'package:latlong2/latlong.dart';
 
 class MockGarageRepository {
-  MockGarageRepository._();
+  MockGarageRepository._() {
+    _seedGarages();
+  }
 
   static final MockGarageRepository instance = MockGarageRepository._();
 
@@ -41,7 +44,7 @@ class MockGarageRepository {
     'Smart Gate',
   ];
 
-  static final List<GarageModel> _seededGarages = [
+  static final List<GarageModel> _initialGarages = [
     const GarageModel(
       id: 'garage_1',
       name: 'El Shorouk Garage',
@@ -57,6 +60,26 @@ class MockGarageRepository {
       imagePath: AppAssets.garagePlaceholder,
       isNetworkImage: false,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g1_f0',
+          name: 'Ground Floor',
+          availableSpots: 0,
+          totalSpots: 20,
+        ),
+        FloorModel(
+          id: 'g1_f1',
+          name: 'Floor 1',
+          availableSpots: 6,
+          totalSpots: 20,
+        ),
+        FloorModel(
+          id: 'g1_f2',
+          name: 'Floor 2',
+          availableSpots: 8,
+          totalSpots: 20,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_1_1',
@@ -97,6 +120,26 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g2_b1',
+          name: 'Basement 1',
+          availableSpots: 0,
+          totalSpots: 15,
+        ),
+        FloorModel(
+          id: 'g2_b2',
+          name: 'Basement 2',
+          availableSpots: 3,
+          totalSpots: 15,
+        ),
+        FloorModel(
+          id: 'g2_b3',
+          name: 'Basement 3',
+          availableSpots: 5,
+          totalSpots: 15,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_2_1',
@@ -130,6 +173,26 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g3_f0',
+          name: 'Ground Floor',
+          availableSpots: 0,
+          totalSpots: 25,
+        ),
+        FloorModel(
+          id: 'g3_f1',
+          name: 'Floor 1',
+          availableSpots: 0,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g3_f2',
+          name: 'Floor 2',
+          availableSpots: 0,
+          totalSpots: 25,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_3_1',
@@ -169,6 +232,20 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g4_f0',
+          name: 'Ground Floor',
+          availableSpots: 7,
+          totalSpots: 25,
+        ),
+        FloorModel(
+          id: 'g4_f1',
+          name: 'Floor 1',
+          availableSpots: 12,
+          totalSpots: 25,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_4_1',
@@ -202,6 +279,20 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1470224114660-3f6686c562eb?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g5_f0',
+          name: 'Ground Floor',
+          availableSpots: 0,
+          totalSpots: 20,
+        ),
+        FloorModel(
+          id: 'g5_f1',
+          name: 'Floor 1',
+          availableSpots: 5,
+          totalSpots: 20,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_5_1',
@@ -233,6 +324,32 @@ class MockGarageRepository {
       imagePath: AppAssets.garagePlaceholder,
       isNetworkImage: false,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g6_b1',
+          name: 'Basement 1',
+          availableSpots: 0,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g6_b2',
+          name: 'Basement 2',
+          availableSpots: 4,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g6_f1',
+          name: 'Floor 1',
+          availableSpots: 8,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g6_f2',
+          name: 'Floor 2',
+          availableSpots: 10,
+          totalSpots: 30,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_6_1',
@@ -266,6 +383,20 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g7_f0',
+          name: 'Ground Floor',
+          availableSpots: 2,
+          totalSpots: 20,
+        ),
+        FloorModel(
+          id: 'g7_f1',
+          name: 'Floor 1',
+          availableSpots: 4,
+          totalSpots: 20,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_7_1',
@@ -298,6 +429,20 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g8_b1',
+          name: 'Basement 1',
+          availableSpots: 0,
+          totalSpots: 25,
+        ),
+        FloorModel(
+          id: 'g8_b2',
+          name: 'Basement 2',
+          availableSpots: 0,
+          totalSpots: 30,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_8_1',
@@ -329,6 +474,26 @@ class MockGarageRepository {
       imagePath: AppAssets.garagePlaceholder,
       isNetworkImage: false,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g9_b1',
+          name: 'Basement 1',
+          availableSpots: 0,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g9_b2',
+          name: 'Basement 2',
+          availableSpots: 7,
+          totalSpots: 30,
+        ),
+        FloorModel(
+          id: 'g9_b3',
+          name: 'Basement 3',
+          availableSpots: 10,
+          totalSpots: 30,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_9_1',
@@ -361,6 +526,32 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g10_p1',
+          name: 'Level P1',
+          availableSpots: 0,
+          totalSpots: 40,
+        ),
+        FloorModel(
+          id: 'g10_p2',
+          name: 'Level P2',
+          availableSpots: 9,
+          totalSpots: 40,
+        ),
+        FloorModel(
+          id: 'g10_p3',
+          name: 'Level P3',
+          availableSpots: 10,
+          totalSpots: 35,
+        ),
+        FloorModel(
+          id: 'g10_p4',
+          name: 'Level P4',
+          availableSpots: 12,
+          totalSpots: 35,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_10_1',
@@ -393,6 +584,20 @@ class MockGarageRepository {
           'https://images.unsplash.com/photo-1470224114660-3f6686c562eb?auto=format&fit=crop&w=800&q=80',
       isNetworkImage: true,
       facilities: _standardFacilities,
+      floors: [
+        FloorModel(
+          id: 'g11_b1',
+          name: 'Basement 1',
+          availableSpots: 1,
+          totalSpots: 20,
+        ),
+        FloorModel(
+          id: 'g11_b2',
+          name: 'Basement 2',
+          availableSpots: 3,
+          totalSpots: 25,
+        ),
+      ],
       reviews: [
         ReviewModel(
           id: 'rev_11_1',
@@ -411,8 +616,23 @@ class MockGarageRepository {
     ),
   ];
 
-  List<GarageModel> getGarages() =>
-      List<GarageModel>.unmodifiable(_seededGarages);
+  final List<GarageModel> _garages = [];
+  int _nextReviewId = 100;
+
+  void _seedGarages() {
+    _garages
+      ..clear()
+      ..addAll(_initialGarages);
+    _nextReviewId = 100;
+  }
+
+  String nextReviewId() => 'rev_user_${_nextReviewId++}';
+
+  void resetForTesting() {
+    _seedGarages();
+  }
+
+  List<GarageModel> getGarages() => List<GarageModel>.unmodifiable(_garages);
 
   SupportedArea getSupportedArea(String areaName) {
     for (final area in supportedAreas) {
@@ -423,12 +643,76 @@ class MockGarageRepository {
     return supportedAreas.first;
   }
 
-  GarageModel? getGarageById(String id) {
-    for (final garage in _seededGarages) {
-      if (garage.id == id) {
+  GarageModel? getGarageById(String garageId) {
+    for (final garage in _garages) {
+      if (garage.id == garageId) {
         return garage;
       }
     }
     return null;
+  }
+
+  void decrementFloorSpot(String garageId, String floorId) {
+    final garageIndex = _garages.indexWhere((g) => g.id == garageId);
+    if (garageIndex == -1) {
+      return;
+    }
+    final garage = _garages[garageIndex];
+    final updatedFloors = garage.floors.map((floor) {
+      if (floor.id == floorId && floor.availableSpots > 0) {
+        return floor.copyWith(availableSpots: floor.availableSpots - 1);
+      }
+      return floor;
+    }).toList();
+    final totalAvailable = updatedFloors.fold<int>(
+      0,
+      (sum, floor) => sum + floor.availableSpots,
+    );
+    _garages[garageIndex] = garage.copyWith(
+      floors: updatedFloors,
+      availableSpots: totalAvailable,
+    );
+  }
+
+  void incrementFloorSpot(String garageId, String floorId) {
+    final garageIndex = _garages.indexWhere((g) => g.id == garageId);
+    if (garageIndex == -1) {
+      return;
+    }
+    final garage = _garages[garageIndex];
+    final updatedFloors = garage.floors.map((floor) {
+      if (floor.id == floorId && floor.availableSpots < floor.totalSpots) {
+        return floor.copyWith(availableSpots: floor.availableSpots + 1);
+      }
+      return floor;
+    }).toList();
+    final totalAvailable = updatedFloors.fold<int>(
+      0,
+      (sum, floor) => sum + floor.availableSpots,
+    );
+    _garages[garageIndex] = garage.copyWith(
+      floors: updatedFloors,
+      availableSpots: totalAvailable,
+    );
+  }
+
+  void addReviewToGarage(String garageId, ReviewModel review) {
+    final garageIndex = _garages.indexWhere((g) => g.id == garageId);
+    if (garageIndex == -1) {
+      return;
+    }
+    final garage = _garages[garageIndex];
+    final updatedReviews = <ReviewModel>[review, ...garage.reviews];
+    final sum = updatedReviews.fold<double>(
+      0.0,
+      (total, item) => total + item.rating,
+    );
+    final averageRating = double.parse(
+      (sum / updatedReviews.length).toStringAsFixed(1),
+    );
+    _garages[garageIndex] = garage.copyWith(
+      reviews: updatedReviews,
+      rating: averageRating,
+    );
   }
 }

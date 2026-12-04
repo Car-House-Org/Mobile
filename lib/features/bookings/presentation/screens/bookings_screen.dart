@@ -1,12 +1,18 @@
-import 'package:car_house_app/core/models/ticket_status.dart';
+import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/guest_auth_prompt.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
+import 'package:car_house_app/features/bookings/logic/booking_state.dart';
+import 'package:car_house_app/features/bookings/presentation/widgets/active_booking_card.dart';
+import 'package:car_house_app/features/bookings/presentation/widgets/booking_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class BookingsScreen extends StatelessWidget {
@@ -30,93 +36,121 @@ class BookingsScreen extends StatelessWidget {
             );
           }
 
-          final status = sessionState.user.ticketStatus;
-          final Color accentColor;
-          final String title;
-          final String subtitle;
-          final IconData icon;
+          return BlocBuilder<BookingCubit, BookingState>(
+            builder: (context, bookingState) {
+              final activeBooking = bookingState.activeBooking;
+              final history = bookingState.historyBookings;
 
-          switch (status) {
-            case TicketStatus.active:
-              accentColor = palette.accentAvailable;
-              title = 'Active Parking Session';
-              subtitle =
-                  'You are currently parked at El Shorouk Garage with an active timer.';
-              icon = IconsaxPlusBold.ticket;
-            case TicketStatus.confirmed:
-              accentColor = palette.accentWarning;
-              title = 'Upcoming Confirmed Booking';
-              subtitle =
-                  'Your floor reservation is confirmed. Drive in anytime to start your session.';
-              icon = IconsaxPlusBold.ticket;
-            case TicketStatus.error:
-              accentColor = palette.accentDanger;
-              title = 'Ticket Action Required';
-              subtitle =
-                  'There was an issue with your current parking session. Please contact garage support.';
-              icon = IconsaxPlusBold.warning_2;
-            case TicketStatus.none:
-              accentColor = palette.brandPrimary;
-              title = 'No Active Bookings Yet';
-              subtitle =
-                  'Select any nearby garage on the Home tab to reserve a parking floor.';
-              icon = IconsaxPlusLinear.calendar_tick;
-          }
+              if (activeBooking == null && history.isEmpty) {
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenHorizontalPadding,
+                    AppSpacing.standardGap,
+                    AppSpacing.screenHorizontalPadding,
+                    110.h,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 68.w,
+                          height: 68.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: palette.brandPrimary.withValues(alpha: 0.12),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              IconsaxPlusLinear.ticket_expired,
+                              size: 30.r,
+                              color: palette.brandPrimary,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.standardGap),
+                        Text(
+                          'No Bookings Yet',
+                          textAlign: TextAlign.center,
+                          style: textTheme.headlineSmall,
+                        ),
+                        SizedBox(height: AppSpacing.smallGap),
+                        Text(
+                          'Reserve a floor spot in any nearby garage to get your smart ticket.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.largeGap),
+                        SizedBox(
+                          width: 210.w,
+                          child: CustomPrimaryButton(
+                            text: 'Explore Garages',
+                            onPressed: () => context.go(Routes.home),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
 
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontalPadding,
-              AppSpacing.standardGap,
-              AppSpacing.screenHorizontalPadding,
-              110.h,
-            ),
-            child: Center(
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenHorizontalPadding,
-                  vertical: AppSpacing.extraLargeGap,
+              return ListView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenHorizontalPadding,
+                  8.h,
+                  AppSpacing.screenHorizontalPadding,
+                  110.h,
                 ),
-                decoration: BoxDecoration(
-                  color: palette.bgSurface,
-                  borderRadius: AppSpacing.cardBorderRadius,
-                  border: Border.all(color: palette.borderSubtle, width: 1),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                children: [
+                  if (activeBooking != null) ...[
+                    Text('Active Session', style: textTheme.titleMedium),
+                    SizedBox(height: 10.h),
+                    ActiveBookingCard(
+                      booking: activeBooking,
+                      onViewTicket: () => context.push(Routes.activeTicket),
+                    ),
+                    SizedBox(height: AppSpacing.largeGap),
+                  ],
+                  Text('Booking History', style: textTheme.titleMedium),
+                  SizedBox(height: 10.h),
+                  if (history.isEmpty)
                     Container(
-                      width: 64.w,
-                      height: 64.w,
+                      padding: AppSpacing.cardPadding,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: accentColor.withValues(alpha: 0.14),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          icon,
-                          size: 30.r,
-                          color: accentColor,
+                        color: palette.bgSurface,
+                        borderRadius: AppSpacing.cardBorderRadius,
+                        border: Border.all(
+                          color: palette.borderSubtle,
+                          width: 1,
                         ),
                       ),
-                    ),
-                    SizedBox(height: AppSpacing.standardGap),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: textTheme.headlineSmall,
-                    ),
-                    SizedBox(height: AppSpacing.smallGap),
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: palette.textSecondary,
+                      child: Text(
+                        'Your completed and cancelled bookings will appear here.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: palette.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+                    )
+                  else
+                    ...List.generate(history.length, (index) {
+                      final booking = history[index];
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index < history.length - 1 ? 12.h : 0,
+                        ),
+                        child: BookingHistoryCard(
+                          booking: booking,
+                          onBookAgain: () => context.push(
+                            Routes.garageDetailsPath(booking.garageId),
+                          ),
+                        ),
+                      );
+                    }),
+                ],
+              );
+            },
           );
         },
       ),

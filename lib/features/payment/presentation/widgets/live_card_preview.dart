@@ -2,9 +2,9 @@ import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_text_styles.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
+import 'package:car_house_app/features/payment/presentation/widgets/card_brand_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class LiveCardPreview extends StatelessWidget {
   const LiveCardPreview({
@@ -41,24 +41,39 @@ class LiveCardPreview extends StatelessWidget {
     return expiryText;
   }
 
+  List<Color> _gradientColors() {
+    switch (brand) {
+      case CardBrand.visa:
+        return const [AppColors.visaCardStart, AppColors.visaCardEnd];
+      case CardBrand.mastercard:
+        return const [
+          AppColors.mastercardCardStart,
+          AppColors.mastercardCardEnd,
+        ];
+      case CardBrand.meeza:
+        return const [AppColors.meezaCardStart, AppColors.meezaCardEnd];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final colors = _gradientColors();
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
       height: 196.h,
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20.r),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.creditCardStart,
-            AppColors.creditCardEnd,
-          ],
+          colors: colors,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brandPrimary.withValues(alpha: 0.22),
+            color: colors.last.withValues(alpha: 0.28),
             blurRadius: 20.r,
             offset: Offset(0, 8.h),
           ),
@@ -77,23 +92,9 @@ class LiveCardPreview extends StatelessWidget {
                 height: 28.h,
                 fit: BoxFit.contain,
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    brand.logoAsset,
-                    height: brand == CardBrand.visa ? 16.h : 22.h,
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    brand.label,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.onBrandPrimary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ],
+              CardBrandLogo(
+                brand: brand,
+                onDarkBackground: true,
               ),
             ],
           ),

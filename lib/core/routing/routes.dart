@@ -18,6 +18,11 @@ class Routes {
   static const String favoriteGarages = '/favorite-garages';
   static const String paymentMethods = '/payment-methods';
   static const String addEditCard = '/payment-methods/card';
+  static const String selectFloor = '/booking/select-floor/:garageId';
+  static const String bookingCheckout = '/booking/checkout';
+  static const String activeTicket = '/booking/ticket';
 
   static String garageDetailsPath(String id) => '/garage/$id';
+  static String selectFloorPath(String garageId) =>
+      '/booking/select-floor/$garageId';
 }

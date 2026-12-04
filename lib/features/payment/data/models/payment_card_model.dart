@@ -3,7 +3,8 @@ import 'package:equatable/equatable.dart';
 
 enum CardBrand {
   visa,
-  mastercard;
+  mastercard,
+  meeza;
 
   String get label {
     switch (this) {
@@ -11,6 +12,8 @@ enum CardBrand {
         return 'VISA';
       case CardBrand.mastercard:
         return 'MASTERCARD';
+      case CardBrand.meeza:
+        return 'MEEZA';
     }
   }
 
@@ -20,16 +23,38 @@ enum CardBrand {
         return AppAssets.visaLogo;
       case CardBrand.mastercard:
         return AppAssets.mastercardLogo;
+      case CardBrand.meeza:
+        return AppAssets.visaLogo;
     }
   }
 
-  static CardBrand detectFromNumber(String rawNumber) {
-    final digits = rawNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.startsWith('4')) {
-      return CardBrand.visa;
-    }
-    return CardBrand.mastercard;
+  static CardBrand detectFromNumber(String rawNumber) =>
+      detectCardBrand(rawNumber);
+}
+
+CardBrand detectCardBrand(String rawNumber) {
+  final digits = rawNumber.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('5078')) {
+    return CardBrand.meeza;
   }
+  if (digits.startsWith('4')) {
+    return CardBrand.visa;
+  }
+  if (digits.length >= 2) {
+    final prefix2 = int.tryParse(digits.substring(0, 2));
+    if (prefix2 != null && prefix2 >= 51 && prefix2 <= 55) {
+      return CardBrand.mastercard;
+    }
+    if (digits.length >= 4) {
+      final prefix4 = int.tryParse(digits.substring(0, 4));
+      if (prefix4 != null && prefix4 >= 2221 && prefix4 <= 2720) {
+        return CardBrand.mastercard;
+      }
+    } else if (prefix2 != null && prefix2 >= 22 && prefix2 <= 27) {
+      return CardBrand.mastercard;
+    }
+  }
+  return CardBrand.visa;
 }
 
 class PaymentCardModel extends Equatable {

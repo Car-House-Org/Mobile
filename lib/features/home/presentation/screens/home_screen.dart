@@ -1,7 +1,11 @@
+import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
+import 'package:car_house_app/features/home/data/models/floor_model.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
@@ -14,6 +18,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -43,17 +48,18 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final isAuthenticated = context.read<SessionCubit>().isAuthenticated;
     if (!isAuthenticated) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Please sign in to book a parking spot'),
-          ),
-        );
+      AppSnackBar.showInfo(context, 'Please sign in to book a parking spot');
       context.push(Routes.signIn);
       return;
     }
-    context.push(Routes.garageDetailsPath(garage.id));
+    if (context.read<BookingCubit>().state.hasActiveBooking) {
+      AppSnackBar.showWarning(
+        context,
+        'You already have an active booking. Complete or cancel it first.',
+      );
+      return;
+    }
+    context.push(Routes.selectFloorPath(garage.id));
   }
 
   void _clearSearch() {
@@ -74,9 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _searchController.text = state.searchQuery;
         }
         if (state.locationMessage != null && state.locationMessageId > 0) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(state.locationMessage!)));
+          AppSnackBar.showInfo(context, state.locationMessage!);
         }
       },
       child: Scaffold(
@@ -123,10 +127,35 @@ class _HomeScreenState extends State<HomeScreen> {
                     right: 0,
                     child: SafeArea(
                       bottom: false,
-                      child: _HomeTopControls(
-                        searchController: _searchController,
-                        onClearSearch: _clearSearch,
-                        isFloating: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HomeTopControls(
+                            searchController: _searchController,
+                            onClearSearch: _clearSearch,
+                            isFloating: true,
+                          ),
+                          BlocSelector<HomeCubit, HomeState, bool>(
+                            selector: (state) => state.filteredGarages.isEmpty,
+                            builder: (context, isEmpty) {
+                              if (!isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  AppSpacing.screenHorizontalPadding,
+                                  10.h,
+                                  AppSpacing.screenHorizontalPadding,
+                                  0,
+                                ),
+                                child: _MapEmptySearchBanner(
+                                  onClear: _clearSearch,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -148,6 +177,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: BlocBuilder<HomeCubit, HomeState>(
                       builder: (context, state) {
+                        if (state.isLoading) {
+                          return const _GaragesSkeletonList();
+                        }
+
                         if (state.filteredGarages.isEmpty) {
                           return _EmptyGaragesState(onReset: _clearSearch);
                         }
@@ -273,61 +306,46 @@ class _HomeTopControls extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 12.w),
-                  if (isFloating)
-                    Container(
-                      width: 38.w,
-                      height: 38.w,
-                      decoration: BoxDecoration(
-                        color: palette.bgSurface,
+                  Container(
+                    width: 42.w,
+                    height: 42.w,
+                    decoration: BoxDecoration(
+                      color: palette.bgSurface,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: palette.borderSubtle,
+                        width: 1,
+                      ),
+                      boxShadow: isFloating
+                          ? [
+                              BoxShadow(
+                                color: AppColors.shadow.withValues(
+                                  alpha: isDark ? 0.38 : 0.12,
+                                ),
+                                blurRadius: 12.r,
+                                offset: Offset(0, 4.h),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Material(
+                      color: AppColors.transparent,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: InkWell(
+                        onTap: () => context.read<HomeCubit>().toggleMapView(),
                         borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: palette.borderSubtle,
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.shadow.withValues(
-                              alpha: isDark ? 0.38 : 0.12,
-                            ),
-                            blurRadius: 12.r,
-                            offset: Offset(0, 4.h),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: AppColors.transparent,
-                        borderRadius: BorderRadius.circular(12.r),
-                        child: InkWell(
-                          onTap: () =>
-                              context.read<HomeCubit>().toggleMapView(),
-                          borderRadius: BorderRadius.circular(12.r),
-                          child: Center(
-                            child: Icon(
-                              IconsaxPlusBold.element_3,
-                              size: 20.r,
-                              color: palette.brandPrimary,
-                            ),
+                        child: Center(
+                          child: Icon(
+                            state.isMapView
+                                ? IconsaxPlusBold.element_3
+                                : IconsaxPlusBold.map_1,
+                            size: state.isMapView ? 21.sp : 22.sp,
+                            color: palette.brandPrimary,
                           ),
                         ),
-                      ),
-                    )
-                  else
-                    IconButton(
-                      onPressed: () =>
-                          context.read<HomeCubit>().toggleMapView(),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: Icon(
-                        state.isMapView
-                            ? IconsaxPlusBold.element_3
-                            : IconsaxPlusBold.map_1,
-                        size: 22.r,
-                        color: palette.brandPrimary,
                       ),
                     ),
+                  ),
                 ],
               );
             },
@@ -434,6 +452,211 @@ class _HomeTopControls extends StatelessWidget {
   }
 }
 
+class _GaragesSkeletonList extends StatelessWidget {
+  const _GaragesSkeletonList();
+
+  static const List<GarageModel> _dummyGarages = [
+    GarageModel(
+      id: 'skel_1',
+      name: 'El Shorouk Smart Garage',
+      city: 'El Shorouk City',
+      area: 'El Shorouk City',
+      latitude: 30.12,
+      longitude: 31.60,
+      distanceKm: 1.5,
+      availableSpots: 14,
+      totalSpots: 60,
+      pricePerHour: 25,
+      rating: 4.8,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: ['Covered'],
+      reviews: [],
+      floors: [
+        FloorModel(
+          id: 'sf_1',
+          name: 'Floor 1',
+          availableSpots: 14,
+          totalSpots: 60,
+        ),
+      ],
+    ),
+    GarageModel(
+      id: 'skel_2',
+      name: 'Sky Plaza Underground',
+      city: 'El Shorouk City',
+      area: 'El Shorouk City',
+      latitude: 30.11,
+      longitude: 31.61,
+      distanceKm: 2.1,
+      availableSpots: 8,
+      totalSpots: 45,
+      pricePerHour: 20,
+      rating: 4.6,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: ['Covered'],
+      reviews: [],
+      floors: [
+        FloorModel(
+          id: 'sf_2',
+          name: 'Floor 1',
+          availableSpots: 8,
+          totalSpots: 45,
+        ),
+      ],
+    ),
+    GarageModel(
+      id: 'skel_3',
+      name: 'Panorama Mall Garage',
+      city: 'El Shorouk City',
+      area: 'El Shorouk City',
+      latitude: 30.13,
+      longitude: 31.61,
+      distanceKm: 2.7,
+      availableSpots: 12,
+      totalSpots: 80,
+      pricePerHour: 30,
+      rating: 4.9,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: ['Covered'],
+      reviews: [],
+      floors: [
+        FloorModel(
+          id: 'sf_3',
+          name: 'Floor 1',
+          availableSpots: 12,
+          totalSpots: 80,
+        ),
+      ],
+    ),
+    GarageModel(
+      id: 'skel_4',
+      name: 'City Center Parking',
+      city: 'El Shorouk City',
+      area: 'El Shorouk City',
+      latitude: 30.11,
+      longitude: 31.61,
+      distanceKm: 3.5,
+      availableSpots: 19,
+      totalSpots: 50,
+      pricePerHour: 15,
+      rating: 4.4,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: ['Covered'],
+      reviews: [],
+      floors: [
+        FloorModel(
+          id: 'sf_4',
+          name: 'Floor 1',
+          availableSpots: 19,
+          totalSpots: 50,
+        ),
+      ],
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Skeletonizer(
+      enabled: true,
+      effect: ShimmerEffect(
+        baseColor: isDark ? palette.bgSurface : palette.borderSubtle,
+        highlightColor: isDark ? palette.borderSubtle : palette.bgSurface,
+      ),
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontalPadding,
+          4.h,
+          AppSpacing.screenHorizontalPadding,
+          110.h,
+        ),
+        itemCount: _dummyGarages.length,
+        separatorBuilder: (context, index) => SizedBox(height: 12.h),
+        itemBuilder: (context, index) {
+          return GarageCard(
+            garage: _dummyGarages[index],
+            onCardTap: () {},
+            onBookTap: () {},
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MapEmptySearchBanner extends StatelessWidget {
+  const _MapEmptySearchBanner({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: palette.bgSurface,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: palette.borderSubtle, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow.withValues(alpha: isDark ? 0.38 : 0.12),
+            blurRadius: 12.r,
+            offset: Offset(0, 4.h),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(
+            IconsaxPlusLinear.search_normal,
+            size: 18.r,
+            color: palette.textSecondary,
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(
+              'No garages match your search',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: palette.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          TextButton(
+            onPressed: onClear,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              'Clear',
+              style: textTheme.labelSmall?.copyWith(
+                color: palette.brandPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _EmptyGaragesState extends StatelessWidget {
   const _EmptyGaragesState({required this.onReset});
 
@@ -444,45 +667,54 @@ class _EmptyGaragesState extends StatelessWidget {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontalPadding,
-        AppSpacing.largeGap,
-        AppSpacing.screenHorizontalPadding,
-        110.h,
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              IconsaxPlusLinear.search_normal,
-              size: 44.r,
-              color: palette.textSecondary,
-            ),
-            SizedBox(height: 12.h),
-            Text('No garages found', style: textTheme.titleMedium),
-            SizedBox(height: 6.h),
-            Text(
-              'Try searching with a different keyword or filter.',
-              textAlign: TextAlign.center,
-              style: textTheme.bodySmall?.copyWith(
-                color: palette.textSecondary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalPadding,
+                AppSpacing.largeGap,
+                AppSpacing.screenHorizontalPadding,
+                110.h,
               ),
-            ),
-            SizedBox(height: 12.h),
-            TextButton(
-              onPressed: onReset,
-              child: Text(
-                'Clear Search',
-                style: textTheme.labelMedium?.copyWith(
-                  color: palette.brandPrimary,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      IconsaxPlusLinear.search_normal,
+                      size: 44.r,
+                      color: palette.textSecondary,
+                    ),
+                    SizedBox(height: 12.h),
+                    Text('No garages found', style: textTheme.titleMedium),
+                    SizedBox(height: 6.h),
+                    Text(
+                      'Try searching with a different keyword or filter.',
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    TextButton(
+                      onPressed: onReset,
+                      child: Text(
+                        'Clear Search',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: palette.brandPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

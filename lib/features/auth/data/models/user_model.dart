@@ -27,10 +27,11 @@ class UserModel extends Equatable {
   String get fullName => '$firstName $lastName';
 
   String get initials {
-    final first = firstName.trim().isNotEmpty ? firstName.trim()[0] : '';
-    final last = lastName.trim().isNotEmpty ? lastName.trim()[0] : '';
-    final combined = '$first$last'.toUpperCase();
-    return combined.isEmpty ? 'U' : combined;
+    final trimmed = firstName.trim();
+    if (trimmed.isEmpty) {
+      return '?';
+    }
+    return trimmed[0].toUpperCase();
   }
 
   bool get isProfileComplete =>

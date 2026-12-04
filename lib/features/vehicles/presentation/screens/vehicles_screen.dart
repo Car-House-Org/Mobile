@@ -10,6 +10,8 @@ import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_cubit.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
 import 'package:car_house_app/features/vehicles/presentation/screens/add_vehicle_screen.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/swipe_tutorial_dialog.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/swipeable_vehicle_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,6 +20,12 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 class VehiclesScreen extends StatelessWidget {
   const VehiclesScreen({super.key});
+
+  static bool _hasShownTutorialDialog = false;
+
+  static void resetTutorialForTesting() {
+    _hasShownTutorialDialog = false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +97,14 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
     return BlocBuilder<VehiclesCubit, VehiclesState>(
       builder: (context, state) {
         final vehicles = state.vehicles;
+        if (vehicles.isNotEmpty && !VehiclesScreen._hasShownTutorialDialog) {
+          VehiclesScreen._hasShownTutorialDialog = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) {
+              showSwipeTutorialDialog(context);
+            }
+          });
+        }
 
         return ListView(
           padding: EdgeInsets.fromLTRB(
@@ -143,19 +159,21 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
                 ),
               )
             else
-              ...vehicles.map(
-                (vehicle) => Padding(
+              ...List.generate(vehicles.length, (index) {
+                final vehicle = vehicles[index];
+                return Padding(
                   padding: EdgeInsets.only(bottom: 12.h),
-                  child: _VehicleItemCard(
-                    vehicle: vehicle,
+                  child: SwipeableVehicleCard(
+                    vehicleKey: vehicle.id,
                     onEdit: () => _openAddEditVehicle(
                       context,
                       vehicleToEdit: vehicle,
                     ),
                     onDelete: () => _confirmDelete(context, vehicle),
+                    child: _VehicleItemCard(vehicle: vehicle),
                   ),
-                ),
-              ),
+                );
+              }),
             SizedBox(height: AppSpacing.smallGap),
             CustomPrimaryButton(
               text: '+ Add New Vehicle',
@@ -169,15 +187,9 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
 }
 
 class _VehicleItemCard extends StatelessWidget {
-  const _VehicleItemCard({
-    required this.vehicle,
-    required this.onEdit,
-    required this.onDelete,
-  });
+  const _VehicleItemCard({required this.vehicle});
 
   final VehicleModel vehicle;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +216,7 @@ class _VehicleItemCard extends StatelessWidget {
               fit: BoxFit.contain,
             ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,31 +297,6 @@ class _VehicleItemCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: onEdit,
-                constraints: const BoxConstraints(),
-                padding: EdgeInsets.all(6.r),
-                icon: Icon(
-                  IconsaxPlusLinear.edit_2,
-                  size: 18.r,
-                  color: palette.textSecondary,
-                ),
-              ),
-              IconButton(
-                onPressed: onDelete,
-                constraints: const BoxConstraints(),
-                padding: EdgeInsets.all(6.r),
-                icon: Icon(
-                  IconsaxPlusLinear.trash,
-                  size: 18.r,
-                  color: palette.accentDanger,
-                ),
-              ),
-            ],
           ),
         ],
       ),

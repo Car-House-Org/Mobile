@@ -3,6 +3,7 @@ import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/utils/date_formatter.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/features/auth/data/models/user_model.dart';
@@ -110,13 +111,7 @@ class _EditProfileViewState extends State<_EditProfileView> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Unable to access photo right now.'),
-          ),
-        );
+      AppSnackBar.showError(context, 'Unable to access photo right now.');
     }
   }
 
@@ -181,11 +176,11 @@ class _EditProfileViewState extends State<_EditProfileView> {
   }
 
   String _currentInitials() {
-    final f = _firstNameController.text.trim();
-    final l = _lastNameController.text.trim();
-    final combined =
-        '${f.isNotEmpty ? f[0] : ''}${l.isNotEmpty ? l[0] : ''}'.toUpperCase();
-    return combined.isEmpty ? widget.initialUser.initials : combined;
+    final trimmed = _firstNameController.text.trim();
+    if (trimmed.isEmpty) {
+      return widget.initialUser.initials;
+    }
+    return trimmed[0].toUpperCase();
   }
 
   @override
@@ -198,17 +193,11 @@ class _EditProfileViewState extends State<_EditProfileView> {
           previous.errorMessage != current.errorMessage,
       listener: (context, state) {
         if (state.status == EditProfileStatus.saved) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              const SnackBar(content: Text('Profile updated successfully')),
-            );
+          AppSnackBar.showSuccess(context, 'Profile updated successfully');
           _onBack();
         } else if (state.status == EditProfileStatus.failure &&
             state.errorMessage != null) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          AppSnackBar.showError(context, state.errorMessage!);
         }
       },
       child: Scaffold(
@@ -333,6 +322,12 @@ class _EditProfileViewState extends State<_EditProfileView> {
                         label: 'Date of Birth',
                         hintText: 'Select your birth date',
                         prefixIcon: IconsaxPlusLinear.calendar_1,
+                        prefixIconColor: palette.brandPrimary,
+                        suffixIcon: Icon(
+                          IconsaxPlusLinear.arrow_down_1,
+                          size: 18.r,
+                          color: palette.textSecondary,
+                        ),
                         controller: _dobController,
                         readOnly: true,
                         onTap: _pickBirthDate,

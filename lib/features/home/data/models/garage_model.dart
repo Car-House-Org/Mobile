@@ -1,3 +1,4 @@
+import 'package:car_house_app/features/home/data/models/floor_model.dart';
 import 'package:car_house_app/features/home/data/models/review_model.dart';
 import 'package:equatable/equatable.dart';
 import 'package:latlong2/latlong.dart';
@@ -34,6 +35,7 @@ class GarageModel extends Equatable {
     required this.isNetworkImage,
     required this.facilities,
     required this.reviews,
+    required this.floors,
   });
 
   final String id;
@@ -51,6 +53,7 @@ class GarageModel extends Equatable {
   final bool isNetworkImage;
   final List<String> facilities;
   final List<ReviewModel> reviews;
+  final List<FloorModel> floors;
 
   bool get isFull => availableSpots <= 0;
 
@@ -72,6 +75,7 @@ class GarageModel extends Equatable {
     bool? isNetworkImage,
     List<String>? facilities,
     List<ReviewModel>? reviews,
+    List<FloorModel>? floors,
   }) {
     return GarageModel(
       id: id ?? this.id,
@@ -89,6 +93,7 @@ class GarageModel extends Equatable {
       isNetworkImage: isNetworkImage ?? this.isNetworkImage,
       facilities: facilities ?? this.facilities,
       reviews: reviews ?? this.reviews,
+      floors: floors ?? this.floors,
     );
   }
 
@@ -109,5 +114,6 @@ class GarageModel extends Equatable {
         isNetworkImage,
         facilities,
         reviews,
+        floors,
       ];
 }

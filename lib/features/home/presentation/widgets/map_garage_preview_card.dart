@@ -3,7 +3,6 @@ import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/presentation/widgets/garage_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
 
 class MapGaragePreviewCard extends StatelessWidget {
   const MapGaragePreviewCard({
@@ -11,13 +10,11 @@ class MapGaragePreviewCard extends StatelessWidget {
     required this.garage,
     required this.onCardTap,
     required this.onBookTap,
-    required this.onDismiss,
   });
 
   final GarageModel garage;
   final VoidCallback onCardTap;
   final VoidCallback onBookTap;
-  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -89,16 +86,6 @@ class MapGaragePreviewCard extends StatelessWidget {
                               style: textTheme.labelSmall?.copyWith(
                                 color: palette.textPrimary,
                                 fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(width: 6.w),
-                            GestureDetector(
-                              onTap: onDismiss,
-                              behavior: HitTestBehavior.opaque,
-                              child: Icon(
-                                IconsaxPlusLinear.close_circle,
-                                size: 18.r,
-                                color: palette.textSecondary,
                               ),
                             ),
                           ],

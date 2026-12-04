@@ -4,6 +4,7 @@ import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/theme/theme_cubit.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/confirmation_bottom_sheet.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/features/auth/data/models/user_model.dart';
@@ -22,9 +23,7 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   void _showComingSoon(BuildContext context, String label) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$label settings coming soon')));
+    AppSnackBar.showInfo(context, '$label settings coming soon');
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -134,12 +133,6 @@ class ProfileScreen extends StatelessWidget {
                       return SettingsGroupCard(
                         sectionTitle: 'Account',
                         tiles: [
-                          SettingsTile(
-                            icon: IconsaxPlusLinear.user_edit,
-                            title: 'Edit Profile',
-                            showChevron: true,
-                            onTap: () => context.push(Routes.editProfile),
-                          ),
                           SettingsTile(
                             icon: IconsaxPlusLinear.heart,
                             title: 'Favorite Garages',

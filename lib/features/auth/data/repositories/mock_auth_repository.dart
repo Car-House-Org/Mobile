@@ -35,7 +35,7 @@ class MockAuthRepository {
           password: '123456789',
           phoneNumber: '+201012345678',
           dateOfBirth: DateTime(2005, 9, 1),
-          ticketStatus: TicketStatus.active,
+          ticketStatus: TicketStatus.none,
         ),
       );
     _currentUser = null;
@@ -147,6 +147,19 @@ class MockAuthRepository {
     }
     _currentUser = updatedUser;
     return updatedUser;
+  }
+
+  UserModel? updateTicketStatus(String userId, TicketStatus status) {
+    final index = _users.indexWhere((u) => u.id == userId);
+    if (index == -1) {
+      return null;
+    }
+    final updated = _users[index].copyWith(ticketStatus: status);
+    _users[index] = updated;
+    if (_currentUser?.id == userId) {
+      _currentUser = updated;
+    }
+    return updated;
   }
 
   Future<void> logout() async {

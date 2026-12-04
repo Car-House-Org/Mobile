@@ -25,6 +25,7 @@ class ReviewCard extends StatelessWidget {
         border: Border.all(color: palette.borderSubtle, width: 1),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -76,15 +77,17 @@ class ReviewCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 10.h),
-          Text(
-            '"${review.comment}"',
-            style: textTheme.bodySmall?.copyWith(
-              color: palette.textSecondary,
-              fontStyle: FontStyle.italic,
-              height: 1.45,
+          if (review.comment.trim().isNotEmpty) ...[
+            SizedBox(height: 10.h),
+            Text(
+              '"${review.comment}"',
+              style: textTheme.bodySmall?.copyWith(
+                color: palette.textSecondary,
+                fontStyle: FontStyle.italic,
+                height: 1.45,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

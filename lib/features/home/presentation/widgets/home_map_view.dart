@@ -36,6 +36,31 @@ class _HomeMapViewState extends State<HomeMapView> {
     } catch (_) {}
   }
 
+  void _safeFitGarages(List<GarageModel> garages) {
+    if (garages.isEmpty) {
+      return;
+    }
+    if (garages.length == 1) {
+      _safeMoveCamera(garages.first.coordinates, 15.0);
+      return;
+    }
+    final points = garages.map((g) => g.coordinates).toList();
+    final bounds = LatLngBounds.fromPoints(points);
+    if (bounds.north == bounds.south && bounds.east == bounds.west) {
+      _safeMoveCamera(points.first, 15.0);
+      return;
+    }
+    try {
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: bounds,
+          padding: EdgeInsets.fromLTRB(44.w, 220.h, 44.w, 150.h),
+          maxZoom: 15.5,
+        ),
+      );
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     _mapController.dispose();
@@ -55,9 +80,15 @@ class _HomeMapViewState extends State<HomeMapView> {
 
     return BlocConsumer<HomeCubit, HomeState>(
       listenWhen: (previous, current) =>
-          previous.mapCameraRevision != current.mapCameraRevision,
+          previous.mapCameraRevision != current.mapCameraRevision ||
+          previous.searchQuery != current.searchQuery ||
+          (previous.isMapView != current.isMapView && current.isMapView),
       listener: (context, state) {
-        _safeMoveCamera(state.mapCenter, state.mapZoom);
+        if (state.isMapView && state.searchQuery.trim().isNotEmpty) {
+          _safeFitGarages(state.filteredGarages);
+        } else {
+          _safeMoveCamera(state.mapCenter, state.mapZoom);
+        }
       },
       builder: (context, state) {
         final selectedGarage = state.selectedMapGarage;
@@ -149,8 +180,6 @@ class _HomeMapViewState extends State<HomeMapView> {
                         garage: selectedGarage,
                         onCardTap: () => widget.onOpenDetails(selectedGarage),
                         onBookTap: () => widget.onBookGarage(selectedGarage),
-                        onDismiss: () =>
-                            context.read<HomeCubit>().selectMapGarage(null),
                       )
                     : const SizedBox.shrink(),
               ),

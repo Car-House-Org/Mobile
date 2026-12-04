@@ -2,6 +2,7 @@ import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/core/widgets/radial_glow.dart';
@@ -70,13 +71,10 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == AuthStatus.resetCodeSent) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              const SnackBar(
-                content: Text('Reset code sent! Check your inbox or SMS.'),
-              ),
-            );
+          AppSnackBar.showSuccess(
+            context,
+            'Reset code sent! Check your inbox or SMS.',
+          );
         }
       },
       child: Scaffold(

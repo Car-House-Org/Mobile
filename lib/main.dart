@@ -1,7 +1,9 @@
 import 'package:car_house_app/core/routing/app_router.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
+import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_theme.dart';
 import 'package:car_house_app/core/theme/theme_cubit.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,23 +30,43 @@ class CarHouseApp extends StatelessWidget {
         ),
         BlocProvider<SessionCubit>(create: (_) => SessionCubit()),
         BlocProvider<HomeCubit>(create: (_) => HomeCubit()),
+        BlocProvider<BookingCubit>(create: (_) => BookingCubit()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
-          return BlocBuilder<ThemeCubit, ThemeMode>(
-            builder: (context, themeMode) {
-              return MaterialApp.router(
-                title: 'CarHouse',
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeMode,
-                routerConfig: AppRouter.router,
-              );
+          return BlocListener<SessionCubit, SessionState>(
+            listenWhen: (previous, current) =>
+                previous.runtimeType != current.runtimeType ||
+                (previous is SessionAuthenticated &&
+                    current is SessionAuthenticated &&
+                    previous.user.id != current.user.id),
+            listener: (context, sessionState) {
+              final bookingCubit = context.read<BookingCubit>();
+              if (sessionState is SessionAuthenticated) {
+                bookingCubit.loadUserBookings(sessionState.user.id);
+                final derivedStatus = bookingCubit.state.derivedTicketStatus;
+                if (sessionState.user.ticketStatus != derivedStatus) {
+                  context.read<SessionCubit>().updateTicketStatus(derivedStatus);
+                }
+              } else {
+                bookingCubit.clearBookings();
+              }
             },
+            child: BlocBuilder<ThemeCubit, ThemeMode>(
+              builder: (context, themeMode) {
+                return MaterialApp.router(
+                  title: 'CarHouse',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: themeMode,
+                  routerConfig: AppRouter.router,
+                );
+              },
+            ),
           );
         },
       ),

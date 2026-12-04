@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:car_house_app/core/services/location_service.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/repositories/mock_garage_repository.dart';
+import 'package:car_house_app/features/home/logic/garage_search_matcher.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
@@ -18,6 +21,23 @@ class HomeCubit extends Cubit<HomeState> {
 
   final MockGarageRepository _repository;
   final LocationService _locationService;
+  Timer? _loadingTimer;
+
+  void _triggerSkeletonLoad() {
+    _loadingTimer?.cancel();
+    emit(state.copyWith(isLoading: true));
+    _loadingTimer = Timer(const Duration(milliseconds: 650), () {
+      if (!isClosed) {
+        emit(state.copyWith(isLoading: false));
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _loadingTimer?.cancel();
+    return super.close();
+  }
 
   void loadGarages() {
     final garages = _repository.getGarages();
@@ -28,6 +48,39 @@ class HomeCubit extends Cubit<HomeState> {
       filter: state.selectedFilter,
     );
     emit(state.copyWith(allGarages: garages, filteredGarages: filtered));
+    _triggerSkeletonLoad();
+  }
+
+  void refreshGarages() {
+    final rawGarages = _repository.getGarages();
+    final userCoords = state.userCoordinates;
+    final garages = userCoords == null
+        ? rawGarages
+        : rawGarages
+            .map(
+              (g) => g.copyWith(
+                distanceKm: _locationService.calculateDistanceKm(
+                  userCoords,
+                  g.coordinates,
+                ),
+              ),
+            )
+            .toList();
+    final filtered = _applyPipeline(
+      garages: garages,
+      selectedArea: state.selectedArea,
+      query: state.searchQuery,
+      filter: state.selectedFilter,
+    );
+    final keepSelection = state.selectedMapGarageId != null &&
+        filtered.any((g) => g.id == state.selectedMapGarageId);
+    emit(
+      state.copyWith(
+        allGarages: garages,
+        filteredGarages: filtered,
+        clearSelectedMapGarage: !keepSelection,
+      ),
+    );
   }
 
   void toggleMapView() {
@@ -111,6 +164,7 @@ class HomeCubit extends Cubit<HomeState> {
         filteredGarages: filtered,
       ),
     );
+    _triggerSkeletonLoad();
   }
 
   Future<void> recenterMap() async {
@@ -302,7 +356,9 @@ class HomeCubit extends Cubit<HomeState> {
     required String query,
     required GarageFilter filter,
   }) {
-    final normalizedQuery = query.trim().toLowerCase();
+    final trimmedQuery = query.trim();
+    final includeAreaInSearch = selectedArea == MockGarageRepository.allAreas;
+    final scores = <String, int>{};
 
     final result = garages.where((garage) {
       final matchesArea = selectedArea == MockGarageRepository.allAreas ||
@@ -311,28 +367,47 @@ class HomeCubit extends Cubit<HomeState> {
         return false;
       }
 
-      final matchesQuery = normalizedQuery.isEmpty ||
-          garage.name.toLowerCase().contains(normalizedQuery) ||
-          garage.area.toLowerCase().contains(normalizedQuery) ||
-          garage.city.toLowerCase().contains(normalizedQuery);
-      if (!matchesQuery) {
+      if (filter == GarageFilter.available && garage.availableSpots <= 0) {
         return false;
       }
 
-      if (filter == GarageFilter.available) {
-        return garage.availableSpots > 0;
+      if (trimmedQuery.isNotEmpty) {
+        final score = GarageSearchMatcher.scoreGarageMatch(
+          garage,
+          trimmedQuery,
+          includeArea: includeAreaInSearch,
+        );
+        if (score <= 0) {
+          return false;
+        }
+        scores[garage.id] = score;
       }
+
       return true;
     }).toList();
 
-    switch (filter) {
-      case GarageFilter.nearest:
-      case GarageFilter.available:
-        result.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-      case GarageFilter.lowestPrice:
-        result.sort((a, b) => a.pricePerHour.compareTo(b.pricePerHour));
-      case GarageFilter.topRated:
-        result.sort((a, b) => b.rating.compareTo(a.rating));
+    int compareByFilter(GarageModel a, GarageModel b) {
+      switch (filter) {
+        case GarageFilter.nearest:
+        case GarageFilter.available:
+          return a.distanceKm.compareTo(b.distanceKm);
+        case GarageFilter.lowestPrice:
+          return a.pricePerHour.compareTo(b.pricePerHour);
+        case GarageFilter.topRated:
+          return b.rating.compareTo(a.rating);
+      }
+    }
+
+    if (trimmedQuery.isNotEmpty) {
+      result.sort((a, b) {
+        final scoreCompare = (scores[b.id] ?? 0).compareTo(scores[a.id] ?? 0);
+        if (scoreCompare != 0) {
+          return scoreCompare;
+        }
+        return compareByFilter(a, b);
+      });
+    } else {
+      result.sort(compareByFilter);
     }
 
     return result;

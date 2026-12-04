@@ -3,6 +3,7 @@ import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/utils/date_formatter.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/core/widgets/onboarding_step_progress.dart';
@@ -116,9 +117,7 @@ class _CompleteProfileViewState extends State<_CompleteProfileView> {
           context.push(Routes.addVehicle, extra: true);
         } else if (state.status == AuthStatus.failure &&
             state.errorMessage != null) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          AppSnackBar.showError(context, state.errorMessage!);
         }
       },
       child: Scaffold(

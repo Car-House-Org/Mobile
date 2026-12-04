@@ -38,6 +38,7 @@ class HomeState extends Equatable {
     this.mapCameraRevision = 0,
     this.userCoordinates,
     this.isLocating = false,
+    this.isLoading = true,
     this.selectedMapGarageId,
     this.locationMessage,
     this.locationMessageId = 0,
@@ -56,6 +57,7 @@ class HomeState extends Equatable {
   final int mapCameraRevision;
   final LatLng? userCoordinates;
   final bool isLocating;
+  final bool isLoading;
   final String? selectedMapGarageId;
   final String? locationMessage;
   final int locationMessageId;
@@ -104,6 +106,7 @@ class HomeState extends Equatable {
     int? mapCameraRevision,
     LatLng? userCoordinates,
     bool? isLocating,
+    bool? isLoading,
     String? selectedMapGarageId,
     bool clearSelectedMapGarage = false,
     String? locationMessage,
@@ -123,6 +126,7 @@ class HomeState extends Equatable {
       mapCameraRevision: mapCameraRevision ?? this.mapCameraRevision,
       userCoordinates: userCoordinates ?? this.userCoordinates,
       isLocating: isLocating ?? this.isLocating,
+      isLoading: isLoading ?? this.isLoading,
       selectedMapGarageId: clearSelectedMapGarage
           ? null
           : (selectedMapGarageId ?? this.selectedMapGarageId),
@@ -146,6 +150,7 @@ class HomeState extends Equatable {
         mapCameraRevision,
         userCoordinates,
         isLocating,
+        isLoading,
         selectedMapGarageId,
         locationMessage,
         locationMessageId,
