@@ -68,6 +68,11 @@ class AppColors {
   static const Color darkTextPrimary = Color(0xFFFFFFFF);
   static const Color darkTextSecondary = Color(0xFF94A3B8);
 
+  static const Color darkSkeletonBase = Color(0xFF1E242B);
+  static const Color darkSkeletonHighlight = Color(0xFF2E3742);
+  static const Color lightSkeletonBase = Color(0xFFE5E7EB);
+  static const Color lightSkeletonHighlight = Color(0xFFF3F4F6);
+
   static const AppColorPalette lightPalette = AppColorPalette(
     bgPrimary: lightBgPrimary,
     bgSurface: lightBgSurface,

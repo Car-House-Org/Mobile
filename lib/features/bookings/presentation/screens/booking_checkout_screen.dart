@@ -11,6 +11,8 @@ import 'package:car_house_app/features/bookings/presentation/widgets/checkout_pa
 import 'package:car_house_app/features/home/data/models/floor_model.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
+import 'package:car_house_app/features/notifications/data/models/app_notification_model.dart';
+import 'package:car_house_app/features/notifications/logic/notification_cubit.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
 import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
@@ -97,6 +99,7 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
     final bookingCubit = context.read<BookingCubit>();
     final sessionCubit = context.read<SessionCubit>();
     final homeCubit = context.read<HomeCubit>();
+    final notificationCubit = context.read<NotificationCubit>();
     final router = GoRouter.of(context);
 
     final created = await bookingCubit.confirmBooking(
@@ -120,6 +123,13 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
 
     sessionCubit.updateTicketStatus(TicketStatus.confirmed);
     homeCubit.refreshGarages();
+    notificationCubit.pushNotification(
+      title: 'Booking Confirmed • ${created.id}',
+      body:
+          'Spot reserved on ${created.floorName} at ${created.garageName}. Deposit: ${created.depositAmount} EGP.',
+      category: NotificationCategory.bookingConfirmed,
+      bookingId: created.id,
+    );
 
     AppSnackBar.showSuccess(
       context,

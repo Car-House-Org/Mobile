@@ -33,7 +33,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController.text = context.read<HomeCubit>().state.searchQuery;
+    final cubit = context.read<HomeCubit>();
+    _searchController.text = cubit.state.searchQuery;
+    cubit.ensureInitialHomeLoad();
   }
 
   @override
@@ -177,34 +179,43 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: BlocBuilder<HomeCubit, HomeState>(
                       builder: (context, state) {
+                        final palette = AppColors.of(context);
+                        final Widget content;
                         if (state.isLoading) {
-                          return const _GaragesSkeletonList();
+                          content = const _GaragesSkeletonList();
+                        } else if (state.filteredGarages.isEmpty) {
+                          content = _EmptyGaragesState(onReset: _clearSearch);
+                        } else {
+                          content = ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.screenHorizontalPadding,
+                              4.h,
+                              AppSpacing.screenHorizontalPadding,
+                              110.h,
+                            ),
+                            itemCount: state.filteredGarages.length,
+                            separatorBuilder: (context, index) =>
+                                SizedBox(height: 12.h),
+                            itemBuilder: (context, index) {
+                              final garage = state.filteredGarages[index];
+                              return GarageCard(
+                                garage: garage,
+                                onCardTap: () => context.push(
+                                  Routes.garageDetailsPath(garage.id),
+                                ),
+                                onBookTap: () => _onBookGarage(garage),
+                              );
+                            },
+                          );
                         }
 
-                        if (state.filteredGarages.isEmpty) {
-                          return _EmptyGaragesState(onReset: _clearSearch);
-                        }
-
-                        return ListView.separated(
-                          padding: EdgeInsets.fromLTRB(
-                            AppSpacing.screenHorizontalPadding,
-                            4.h,
-                            AppSpacing.screenHorizontalPadding,
-                            110.h,
-                          ),
-                          itemCount: state.filteredGarages.length,
-                          separatorBuilder: (context, index) =>
-                              SizedBox(height: 12.h),
-                          itemBuilder: (context, index) {
-                            final garage = state.filteredGarages[index];
-                            return GarageCard(
-                              garage: garage,
-                              onCardTap: () => context.push(
-                                Routes.garageDetailsPath(garage.id),
-                              ),
-                              onBookTap: () => _onBookGarage(garage),
-                            );
-                          },
+                        return RefreshIndicator(
+                          color: palette.brandPrimary,
+                          backgroundColor: palette.bgSurface,
+                          onRefresh: () =>
+                              context.read<HomeCubit>().loadGarages(),
+                          child: content,
                         );
                       },
                     ),
@@ -463,7 +474,7 @@ class _GaragesSkeletonList extends StatelessWidget {
   static const List<GarageModel> _dummyGarages = [
     GarageModel(
       id: 'skel_1',
-      name: 'El Shorouk Smart Garage',
+      name: 'El Shorouk Smart Parking',
       city: 'El Shorouk City',
       area: 'El Shorouk City',
       latitude: 30.12,
@@ -488,7 +499,7 @@ class _GaragesSkeletonList extends StatelessWidget {
     ),
     GarageModel(
       id: 'skel_2',
-      name: 'Sky Plaza Underground',
+      name: 'Sky Plaza Underground Garage',
       city: 'El Shorouk City',
       area: 'El Shorouk City',
       latitude: 30.11,
@@ -513,7 +524,7 @@ class _GaragesSkeletonList extends StatelessWidget {
     ),
     GarageModel(
       id: 'skel_3',
-      name: 'Panorama Mall Garage',
+      name: 'Panorama Mall Covered Parking',
       city: 'El Shorouk City',
       area: 'El Shorouk City',
       latitude: 30.13,
@@ -538,11 +549,11 @@ class _GaragesSkeletonList extends StatelessWidget {
     ),
     GarageModel(
       id: 'skel_4',
-      name: 'City Center Parking',
-      city: 'El Shorouk City',
-      area: 'El Shorouk City',
-      latitude: 30.11,
-      longitude: 31.61,
+      name: 'Citystars Multi-Floor Garage',
+      city: 'Nasr City',
+      area: 'Nasr City',
+      latitude: 30.07,
+      longitude: 31.34,
       distanceKm: 3.5,
       availableSpots: 19,
       totalSpots: 50,
@@ -561,21 +572,49 @@ class _GaragesSkeletonList extends StatelessWidget {
         ),
       ],
     ),
+    GarageModel(
+      id: 'skel_5',
+      name: 'Cairo Festival Smart Parking',
+      city: 'New Cairo',
+      area: 'New Cairo',
+      latitude: 30.02,
+      longitude: 31.40,
+      distanceKm: 2.6,
+      availableSpots: 31,
+      totalSpots: 150,
+      pricePerHour: 35,
+      rating: 4.9,
+      imagePath: AppAssets.garagePlaceholder,
+      isNetworkImage: false,
+      facilities: ['Covered'],
+      reviews: [],
+      floors: [
+        FloorModel(
+          id: 'sf_5',
+          name: 'Floor 1',
+          availableSpots: 31,
+          totalSpots: 150,
+        ),
+      ],
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Skeletonizer(
       enabled: true,
       effect: ShimmerEffect(
-        baseColor: isDark ? palette.bgSurface : palette.borderSubtle,
-        highlightColor: isDark ? palette.borderSubtle : palette.bgSurface,
+        baseColor: isDark
+            ? AppColors.darkSkeletonBase
+            : AppColors.lightSkeletonBase,
+        highlightColor: isDark
+            ? AppColors.darkSkeletonHighlight
+            : AppColors.lightSkeletonHighlight,
       ),
       child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           AppSpacing.screenHorizontalPadding,
           4.h,
@@ -675,6 +714,7 @@ class _EmptyGaragesState extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Padding(

@@ -16,40 +16,58 @@ class HomeCubit extends Cubit<HomeState> {
   })  : _repository = repository ?? MockGarageRepository.instance,
         _locationService = locationService ?? LocationService.instance,
         super(const HomeState()) {
-    loadGarages();
+    refreshGarages();
     detectCurrentLocation(silent: true);
   }
 
   final MockGarageRepository _repository;
   final LocationService _locationService;
   Timer? _loadingTimer;
+  Completer<void>? _loadingCompleter;
+  bool _hasTriggeredInitialHomeLoad = false;
 
-  void _triggerSkeletonLoad() {
+  Future<void> _triggerSkeletonLoad({
+    Duration duration = const Duration(milliseconds: 900),
+  }) {
     _loadingTimer?.cancel();
+    if (_loadingCompleter != null && !_loadingCompleter!.isCompleted) {
+      _loadingCompleter!.complete();
+    }
+    final completer = Completer<void>();
+    _loadingCompleter = completer;
+
     emit(state.copyWith(isLoading: true));
-    _loadingTimer = Timer(const Duration(milliseconds: 650), () {
+    _loadingTimer = Timer(duration, () {
       if (!isClosed) {
         emit(state.copyWith(isLoading: false));
       }
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     });
+    return completer.future;
   }
 
   @override
   Future<void> close() {
     _loadingTimer?.cancel();
+    if (_loadingCompleter != null && !_loadingCompleter!.isCompleted) {
+      _loadingCompleter!.complete();
+    }
     return super.close();
   }
 
-  void loadGarages() {
-    final garages = _repository.getGarages();
-    final filtered = _applyPipeline(
-      garages: garages,
-      selectedArea: state.selectedArea,
-      query: state.searchQuery,
-      filter: state.selectedFilter,
-    );
-    emit(state.copyWith(allGarages: garages, filteredGarages: filtered));
-    _triggerSkeletonLoad();
+  void ensureInitialHomeLoad() {
+    if (_hasTriggeredInitialHomeLoad) {
+      return;
+    }
+    _hasTriggeredInitialHomeLoad = true;
+    loadGarages();
+  }
+
+  Future<void> loadGarages() {
+    refreshGarages();
+    return _triggerSkeletonLoad();
   }
 
   void refreshGarages() {

@@ -34,6 +34,7 @@ class AddVehicleState extends Equatable {
     this.selectedColorValue = AppColors.vehicleBlueValue,
     this.selectedColorName = 'Blue',
     this.isDefault = true,
+    this.isDefaultLocked = false,
     this.plateError,
     this.status = AddVehicleStatus.initial,
   });
@@ -43,6 +44,7 @@ class AddVehicleState extends Equatable {
   final int selectedColorValue;
   final String selectedColorName;
   final bool isDefault;
+  final bool isDefaultLocked;
   final String? plateError;
   final AddVehicleStatus status;
 
@@ -52,6 +54,7 @@ class AddVehicleState extends Equatable {
     int? selectedColorValue,
     String? selectedColorName,
     bool? isDefault,
+    bool? isDefaultLocked,
     String? plateError,
     bool clearPlateError = false,
     AddVehicleStatus? status,
@@ -62,6 +65,7 @@ class AddVehicleState extends Equatable {
       selectedColorValue: selectedColorValue ?? this.selectedColorValue,
       selectedColorName: selectedColorName ?? this.selectedColorName,
       isDefault: isDefault ?? this.isDefault,
+      isDefaultLocked: isDefaultLocked ?? this.isDefaultLocked,
       plateError: clearPlateError ? null : (plateError ?? this.plateError),
       status: status ?? this.status,
     );
@@ -74,6 +78,7 @@ class AddVehicleState extends Equatable {
         selectedColorValue,
         selectedColorName,
         isDefault,
+        isDefaultLocked,
         plateError,
         status,
       ];

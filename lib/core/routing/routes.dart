@@ -16,6 +16,8 @@ class Routes {
   static const String garageDetails = '/garage/:id';
   static const String editProfile = '/edit-profile';
   static const String favoriteGarages = '/favorite-garages';
+  static const String notifications = '/profile/notifications';
+  static const String notificationSettings = '/profile/notifications/settings';
   static const String paymentMethods = '/payment-methods';
   static const String addEditCard = '/payment-methods/card';
   static const String selectFloor = '/booking/select-floor/:garageId';

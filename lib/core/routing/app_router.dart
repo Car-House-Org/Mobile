@@ -16,6 +16,8 @@ import 'package:car_house_app/features/bookings/presentation/screens/bookings_sc
 import 'package:car_house_app/features/bookings/presentation/screens/select_floor_screen.dart';
 import 'package:car_house_app/features/home/presentation/screens/garage_details_screen.dart';
 import 'package:car_house_app/features/home/presentation/screens/home_screen.dart';
+import 'package:car_house_app/features/notifications/presentation/screens/notification_settings_screen.dart';
+import 'package:car_house_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:car_house_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:car_house_app/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
@@ -103,6 +105,16 @@ class AppRouter {
         parentNavigatorKey: rootNavigatorKey,
         path: Routes.favoriteGarages,
         builder: (context, state) => const FavoriteGaragesScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: Routes.notificationSettings,
+        builder: (context, state) => const NotificationSettingsScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

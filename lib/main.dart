@@ -1,10 +1,12 @@
 import 'package:car_house_app/core/routing/app_router.dart';
+import 'package:car_house_app/core/services/local_notification_service.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
 import 'package:car_house_app/core/theme/app_theme.dart';
 import 'package:car_house_app/core/theme/theme_cubit.dart';
 import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
+import 'package:car_house_app/features/notifications/logic/notification_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LocalNotificationService.instance.init();
   final sharedPreferences = await SharedPreferences.getInstance();
   runApp(CarHouseApp(sharedPreferences: sharedPreferences));
 }
@@ -31,6 +34,7 @@ class CarHouseApp extends StatelessWidget {
         BlocProvider<SessionCubit>(create: (_) => SessionCubit()),
         BlocProvider<HomeCubit>(create: (_) => HomeCubit()),
         BlocProvider<BookingCubit>(create: (_) => BookingCubit()),
+        BlocProvider<NotificationCubit>(create: (_) => NotificationCubit()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),

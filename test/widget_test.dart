@@ -148,6 +148,9 @@ void main() {
 
       await tester.tap(find.text('Add New Card'));
       await tester.pumpAndSettle();
+      final cardSwitch = tester.widget<Switch>(find.byType(Switch));
+      expect(cardSwitch.value, isFalse);
+      expect(cardSwitch.onChanged, isNotNull);
       final cardFields = find.byType(TextFormField);
       await tester.enterText(cardFields.at(0), '5078123456789012');
       await tester.pumpAndSettle();
@@ -503,6 +506,28 @@ void main() {
       expect(find.textContaining('14 spots left'), findsOneWidget);
       expect(find.text('Reviews (4)'), findsOneWidget);
       expect(find.text('"Great covered garage!"'), findsOneWidget);
+
+      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('5'), findsOneWidget);
+      await tester.tap(find.text('Notifications'));
+      await tester.pumpAndSettle();
+      expect(find.text('Parking Completed'), findsOneWidget);
+      expect(find.text('Gate Opened • Session Active'), findsOneWidget);
+      expect(find.text('Arrival Window Extended'), findsOneWidget);
+      expect(find.textContaining('Booking Confirmed • '), findsOneWidget);
+      await tester.tap(find.text('Mark all as read'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark all as read'), findsNothing);
+
+      await tester.tap(find.byIcon(IconsaxPlusLinear.setting_2));
+      await tester.pumpAndSettle();
+      expect(find.text('Notification Settings'), findsOneWidget);
+      expect(find.text('Booking Updates'), findsOneWidget);
+      expect(find.text('Arrival Reminders'), findsOneWidget);
+      expect(find.text('Promotional Offers'), findsOneWidget);
     },
   );
 }

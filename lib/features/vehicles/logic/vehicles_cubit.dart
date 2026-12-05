@@ -41,6 +41,7 @@ class VehiclesCubit extends Cubit<VehiclesState> {
 class AddVehicleCubit extends Cubit<AddVehicleState> {
   AddVehicleCubit({
     VehicleModel? vehicleToEdit,
+    bool hasExistingVehicles = false,
     MockVehicleRepository? repository,
   })  : _vehicleToEdit = vehicleToEdit,
         _repository = repository ?? MockVehicleRepository.instance,
@@ -52,8 +53,12 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
                   selectedColorValue: vehicleToEdit.colorValue,
                   selectedColorName: vehicleToEdit.colorName,
                   isDefault: vehicleToEdit.isDefault,
+                  isDefaultLocked: false,
                 )
-              : const AddVehicleState(),
+              : AddVehicleState(
+                  isDefault: !hasExistingVehicles,
+                  isDefaultLocked: !hasExistingVehicles,
+                ),
         );
 
   final VehicleModel? _vehicleToEdit;
@@ -94,6 +99,9 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
   }
 
   void toggleDefault(bool value) {
+    if (state.isDefaultLocked) {
+      return;
+    }
     emit(state.copyWith(isDefault: value));
   }
 

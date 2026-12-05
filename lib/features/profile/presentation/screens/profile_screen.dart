@@ -10,6 +10,8 @@ import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/features/auth/data/models/user_model.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
+import 'package:car_house_app/features/notifications/logic/notification_cubit.dart';
+import 'package:car_house_app/features/notifications/logic/notification_state.dart';
 import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/profile/presentation/widgets/profile_settings_group.dart';
 import 'package:car_house_app/features/profile/presentation/widgets/user_avatar.dart';
@@ -69,11 +71,37 @@ class ProfileScreen extends StatelessWidget {
                 showChevron: true,
                 onTap: () => _showComingSoon(context, 'Language'),
               ),
-              SettingsTile(
-                icon: IconsaxPlusLinear.notification,
-                title: 'Notifications',
-                showChevron: true,
-                onTap: () => _showComingSoon(context, 'Notification'),
+              BlocSelector<NotificationCubit, NotificationState, int>(
+                selector: (state) => state.unreadCount,
+                builder: (context, unreadCount) {
+                  final palette = AppColors.of(context);
+                  final textTheme = Theme.of(context).textTheme;
+                  return SettingsTile(
+                    icon: IconsaxPlusLinear.notification,
+                    title: 'Notifications',
+                    showChevron: true,
+                    trailingWidget: unreadCount > 0
+                        ? Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: palette.accentDanger,
+                              borderRadius: BorderRadius.circular(100.r),
+                            ),
+                            child: Text(
+                              '$unreadCount',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: AppColors.onBrandPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                        : null,
+                    onTap: () => context.push(Routes.notifications),
+                  );
+                },
               ),
             ],
           );

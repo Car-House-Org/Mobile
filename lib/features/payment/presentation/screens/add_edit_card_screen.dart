@@ -6,6 +6,7 @@ import 'package:car_house_app/core/widgets/app_snack_bar.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
+import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/payment/logic/payment_cubit.dart';
 import 'package:car_house_app/features/payment/logic/payment_state.dart';
 import 'package:car_house_app/features/payment/presentation/widgets/live_card_preview.dart';
@@ -26,8 +27,15 @@ class AddEditCardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.read<SessionCubit>().currentUser?.id;
+    final hasExistingCards = userId != null &&
+        MockPaymentRepository.instance.getCardsForUser(userId).isNotEmpty;
+
     return BlocProvider<AddEditCardCubit>(
-      create: (_) => AddEditCardCubit(cardToEdit: cardToEdit),
+      create: (_) => AddEditCardCubit(
+        cardToEdit: cardToEdit,
+        hasExistingCards: hasExistingCards,
+      ),
       child: _AddEditCardView(cardToEdit: cardToEdit),
     );
   }
@@ -292,9 +300,11 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
                             ),
                             Switch(
                               value: state.isDefault,
-                              onChanged: (value) => context
-                                  .read<AddEditCardCubit>()
-                                  .toggleDefault(value),
+                              onChanged: state.isDefaultLocked
+                                  ? null
+                                  : (value) => context
+                                      .read<AddEditCardCubit>()
+                                      .toggleDefault(value),
                             ),
                           ],
                         ),

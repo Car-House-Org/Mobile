@@ -40,6 +40,7 @@ class PaymentMethodsCubit extends Cubit<PaymentMethodsState> {
 class AddEditCardCubit extends Cubit<AddEditCardState> {
   AddEditCardCubit({
     PaymentCardModel? cardToEdit,
+    bool hasExistingCards = false,
     MockPaymentRepository? repository,
   })  : _cardToEdit = cardToEdit,
         _repository = repository ?? MockPaymentRepository.instance,
@@ -51,8 +52,12 @@ class AddEditCardCubit extends Cubit<AddEditCardState> {
                   expiryText: cardToEdit.formattedExpiry,
                   brand: cardToEdit.brand,
                   isDefault: cardToEdit.isDefault,
+                  isDefaultLocked: false,
                 )
-              : const AddEditCardState(),
+              : AddEditCardState(
+                  isDefault: !hasExistingCards,
+                  isDefaultLocked: !hasExistingCards,
+                ),
         );
 
   final PaymentCardModel? _cardToEdit;
@@ -77,6 +82,9 @@ class AddEditCardCubit extends Cubit<AddEditCardState> {
   }
 
   void toggleDefault(bool value) {
+    if (state.isDefaultLocked) {
+      return;
+    }
     emit(state.copyWith(isDefault: value));
   }
 

@@ -7,6 +7,7 @@ import 'package:car_house_app/core/widgets/custom_primary_button.dart';
 import 'package:car_house_app/core/widgets/custom_text_field.dart';
 import 'package:car_house_app/core/widgets/onboarding_step_progress.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
+import 'package:car_house_app/features/vehicles/data/repositories/mock_vehicle_repository.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_cubit.dart';
 import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
 import 'package:car_house_app/features/vehicles/presentation/widgets/egyptian_plate_input.dart';
@@ -39,8 +40,15 @@ class AddVehicleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.read<SessionCubit>().currentUser?.id;
+    final hasExistingVehicles = userId != null &&
+        MockVehicleRepository.instance.getVehiclesForUser(userId).isNotEmpty;
+
     return BlocProvider<AddVehicleCubit>(
-      create: (_) => AddVehicleCubit(vehicleToEdit: vehicleToEdit),
+      create: (_) => AddVehicleCubit(
+        vehicleToEdit: vehicleToEdit,
+        hasExistingVehicles: hasExistingVehicles,
+      ),
       child: _AddVehicleView(
         isOnboardingFlow: vehicleToEdit == null && isOnboardingFlow,
         vehicleToEdit: vehicleToEdit,
@@ -243,9 +251,11 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
                       SizedBox(height: AppSpacing.standardGap),
                       _DefaultVehicleToggleCard(
                         value: state.isDefault,
-                        onChanged: (value) => context
-                            .read<AddVehicleCubit>()
-                            .toggleDefault(value),
+                        onChanged: state.isDefaultLocked
+                            ? null
+                            : (value) => context
+                                .read<AddVehicleCubit>()
+                                .toggleDefault(value),
                       ),
                       SizedBox(height: AppSpacing.largeGap),
                       CustomPrimaryButton(
@@ -273,7 +283,7 @@ class _DefaultVehicleToggleCard extends StatelessWidget {
   });
 
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

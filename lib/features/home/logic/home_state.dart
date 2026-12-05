@@ -38,7 +38,7 @@ class HomeState extends Equatable {
     this.mapCameraRevision = 0,
     this.userCoordinates,
     this.isLocating = false,
-    this.isLoading = true,
+    this.isLoading = false,
     this.selectedMapGarageId,
     this.locationMessage,
     this.locationMessageId = 0,

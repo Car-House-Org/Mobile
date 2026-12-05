@@ -15,6 +15,8 @@ import 'package:car_house_app/features/bookings/presentation/widgets/exit_rating
 import 'package:car_house_app/features/bookings/presentation/widgets/extend_arrival_sheet.dart';
 import 'package:car_house_app/features/bookings/presentation/widgets/ticket_pass_card.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
+import 'package:car_house_app/features/notifications/data/models/app_notification_model.dart';
+import 'package:car_house_app/features/notifications/logic/notification_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -87,6 +89,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
   Future<void> _onSimulateGateEntry() async {
     final bookingCubit = context.read<BookingCubit>();
     final sessionCubit = context.read<SessionCubit>();
+    final notificationCubit = context.read<NotificationCubit>();
 
     final updated = await bookingCubit.simulateGateEntry();
     if (!mounted || updated == null) {
@@ -94,10 +97,18 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
     }
 
     sessionCubit.updateTicketStatus(TicketStatus.active);
+    notificationCubit.pushNotification(
+      title: 'Gate Opened • Session Active',
+      body:
+          'Parking timer started on ${updated.floorName} at ${updated.garageName}.',
+      category: NotificationCategory.gateEntry,
+      bookingId: updated.id,
+    );
     AppSnackBar.showSuccess(context, 'Gate opened! Parking timer started.');
   }
 
   Future<void> _onExtendArrivalWindow() async {
+    final notificationCubit = context.read<NotificationCubit>();
     final selectedMinutes = await showExtendArrivalSheet(context);
     if (!mounted || selectedMinutes == null) {
       return;
@@ -108,6 +119,13 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
     if (!mounted || updated == null) {
       return;
     }
+    notificationCubit.pushNotification(
+      title: 'Arrival Window Extended',
+      body:
+          'Added +$selectedMinutes min to ticket ${updated.id} at ${updated.garageName}.',
+      category: NotificationCategory.arrivalExtended,
+      bookingId: updated.id,
+    );
     AppSnackBar.showSuccess(
       context,
       'Arrival window extended by $selectedMinutes minutes',
@@ -115,6 +133,12 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
   }
 
   Future<void> _onCancelBooking() async {
+    final bookingCubit = context.read<BookingCubit>();
+    final sessionCubit = context.read<SessionCubit>();
+    final homeCubit = context.read<HomeCubit>();
+    final notificationCubit = context.read<NotificationCubit>();
+    final router = GoRouter.of(context);
+
     final confirmed = await showConfirmationBottomSheet(
       context: context,
       title: 'Cancel Booking?',
@@ -127,11 +151,6 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
       return;
     }
 
-    final bookingCubit = context.read<BookingCubit>();
-    final sessionCubit = context.read<SessionCubit>();
-    final homeCubit = context.read<HomeCubit>();
-    final router = GoRouter.of(context);
-
     final cancelled = await bookingCubit.cancelActiveBooking();
     if (!mounted || cancelled == null) {
       return;
@@ -139,6 +158,13 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
 
     sessionCubit.updateTicketStatus(TicketStatus.none);
     homeCubit.refreshGarages();
+    notificationCubit.pushNotification(
+      title: 'Booking Cancelled',
+      body:
+          'Ticket ${cancelled.id} at ${cancelled.garageName} has been cancelled.',
+      category: NotificationCategory.bookingCancelled,
+      bookingId: cancelled.id,
+    );
     AppSnackBar.showInfo(context, 'Booking cancelled successfully.');
     if (router.canPop()) {
       router.pop();
@@ -151,6 +177,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
     final bookingCubit = context.read<BookingCubit>();
     final sessionCubit = context.read<SessionCubit>();
     final homeCubit = context.read<HomeCubit>();
+    final notificationCubit = context.read<NotificationCubit>();
     final router = GoRouter.of(context);
     final reviewerName = sessionCubit.currentUser?.fullName ?? 'CarHouse User';
 
@@ -164,6 +191,13 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
     });
     sessionCubit.updateTicketStatus(TicketStatus.none);
     homeCubit.refreshGarages();
+    notificationCubit.pushNotification(
+      title: 'Parking Completed',
+      body:
+          'Exited ${completed.garageName}. Total bill: ${completed.finalAmount} EGP.',
+      category: NotificationCategory.bookingCompleted,
+      bookingId: completed.id,
+    );
 
     await showExitRatingSheet(
       context: context,

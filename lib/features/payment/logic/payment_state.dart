@@ -23,6 +23,7 @@ class AddEditCardState extends Equatable {
     this.expiryText = '',
     this.brand = CardBrand.visa,
     this.isDefault = true,
+    this.isDefaultLocked = false,
     this.status = SaveCardStatus.initial,
   });
 
@@ -31,6 +32,7 @@ class AddEditCardState extends Equatable {
   final String expiryText;
   final CardBrand brand;
   final bool isDefault;
+  final bool isDefaultLocked;
   final SaveCardStatus status;
 
   AddEditCardState copyWith({
@@ -39,6 +41,7 @@ class AddEditCardState extends Equatable {
     String? expiryText,
     CardBrand? brand,
     bool? isDefault,
+    bool? isDefaultLocked,
     SaveCardStatus? status,
   }) {
     return AddEditCardState(
@@ -47,6 +50,7 @@ class AddEditCardState extends Equatable {
       expiryText: expiryText ?? this.expiryText,
       brand: brand ?? this.brand,
       isDefault: isDefault ?? this.isDefault,
+      isDefaultLocked: isDefaultLocked ?? this.isDefaultLocked,
       status: status ?? this.status,
     );
   }
@@ -58,6 +62,7 @@ class AddEditCardState extends Equatable {
         expiryText,
         brand,
         isDefault,
+        isDefaultLocked,
         status,
       ];
 }
