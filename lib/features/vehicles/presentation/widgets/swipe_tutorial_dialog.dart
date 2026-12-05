@@ -1,7 +1,7 @@
-import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
 import 'package:car_house_app/core/widgets/custom_primary_button.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/tinted_car_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -167,13 +167,10 @@ class _SwipeTutorialDialogState extends State<SwipeTutorialDialog>
                     ),
                     child: Row(
                       children: [
-                        SizedBox(
+                        TintedCarPreview(
+                          colorValue: AppColors.vehicleWhiteValue,
                           width: 48.w,
                           height: 32.h,
-                          child: Image.asset(
-                            AppAssets.carWhite,
-                            fit: BoxFit.contain,
-                          ),
                         ),
                         SizedBox(width: 10.w),
                         Expanded(

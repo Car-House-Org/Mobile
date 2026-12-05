@@ -71,6 +71,9 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/meeza_logo.png
+    - assets/images/car_body.png
+    - assets/images/car_overlay.png
     - assets/icons/
 
   fonts:

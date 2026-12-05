@@ -9,13 +9,8 @@ class AppAssets {
   static const String mastercardLogo = '$_iconsPath/mastercard_logo.svg';
   static const String visaLogo = '$_iconsPath/visa_logo.svg';
 
-  static const String carBlack = '$_imagesPath/car_black.png';
-  static const String carBlue = '$_imagesPath/car_blue.png';
-  static const String carGreen = '$_imagesPath/car_green.png';
-  static const String carGrey = '$_imagesPath/car_grey.png';
-  static const String carRed = '$_imagesPath/car_red.png';
-  static const String carWhite = '$_imagesPath/car_white.png';
-  static const String carYellow = '$_imagesPath/car_yellow.png';
+  static const String carBody = '$_imagesPath/car_body.png';
+  static const String carOverlay = '$_imagesPath/car_overlay.png';
   static const String carhouseLogoBw = '$_imagesPath/carhouse_logo_bw.png';
   static const String carhouseLogoDark = '$_imagesPath/carhouse_logo_dark.png';
   static const String carhouseLogoLight =
