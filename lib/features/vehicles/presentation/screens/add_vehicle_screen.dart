@@ -99,7 +99,8 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
     return state.plateLetters != existing.plateLetters ||
         state.plateNumbers != existing.plateNumbers ||
         _modelController.text.trim() != existing.model.trim() ||
-        state.selectedColor != existing.color ||
+        state.selectedColorValue != existing.colorValue ||
+        state.selectedColorName != existing.colorName ||
         state.isDefault != existing.isDefault;
   }
 
@@ -230,9 +231,14 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
                       ),
                       SizedBox(height: AppSpacing.standardGap),
                       VehicleColorSelectorCard(
-                        selectedColor: state.selectedColor,
-                        onColorSelected: (color) =>
-                            context.read<AddVehicleCubit>().selectColor(color),
+                        selectedColorValue: state.selectedColorValue,
+                        selectedColorName: state.selectedColorName,
+                        onColorSelected: (colorValue, colorName) => context
+                            .read<AddVehicleCubit>()
+                            .selectColor(
+                              colorValue: colorValue,
+                              colorName: colorName,
+                            ),
                       ),
                       SizedBox(height: AppSpacing.standardGap),
                       _DefaultVehicleToggleCard(

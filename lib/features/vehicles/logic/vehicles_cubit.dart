@@ -49,7 +49,8 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
               ? AddVehicleState(
                   plateLetters: vehicleToEdit.plateLetters,
                   plateNumbers: vehicleToEdit.plateNumbers,
-                  selectedColor: vehicleToEdit.color,
+                  selectedColorValue: vehicleToEdit.colorValue,
+                  selectedColorName: vehicleToEdit.colorName,
                   isDefault: vehicleToEdit.isDefault,
                 )
               : const AddVehicleState(),
@@ -80,8 +81,16 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
     );
   }
 
-  void selectColor(VehicleColor color) {
-    emit(state.copyWith(selectedColor: color));
+  void selectColor({
+    required int colorValue,
+    required String colorName,
+  }) {
+    emit(
+      state.copyWith(
+        selectedColorValue: colorValue,
+        selectedColorName: colorName,
+      ),
+    );
   }
 
   void toggleDefault(bool value) {
@@ -116,7 +125,8 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
         plateLetters: state.plateLetters,
         plateNumbers: state.plateNumbers,
         model: model.trim(),
-        color: state.selectedColor,
+        colorValue: state.selectedColorValue,
+        colorName: state.selectedColorName,
         isDefault: state.isDefault,
       );
       await _repository.updateVehicle(updated);
@@ -127,7 +137,8 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
         plateLetters: state.plateLetters,
         plateNumbers: state.plateNumbers,
         model: model.trim(),
-        color: state.selectedColor,
+        colorValue: state.selectedColorValue,
+        colorName: state.selectedColorName,
         isDefault: state.isDefault,
       );
       await _repository.addVehicle(vehicle);

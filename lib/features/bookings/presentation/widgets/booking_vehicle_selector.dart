@@ -1,5 +1,6 @@
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/tinted_car_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -136,9 +137,10 @@ class BookingVehicleSelector extends StatelessWidget {
                             color: palette.bgPrimary,
                             borderRadius: BorderRadius.circular(10.r),
                           ),
-                          child: Image.asset(
-                            vehicle.color.assetPath,
-                            fit: BoxFit.contain,
+                          child: TintedCarPreview(
+                            colorValue: vehicle.colorValue,
+                            width: 48.w,
+                            height: 28.h,
                           ),
                         ),
                         SizedBox(width: 12.w),

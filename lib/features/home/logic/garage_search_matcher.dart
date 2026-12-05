@@ -144,7 +144,7 @@ class GarageSearchMatcher {
     }
 
     final tokenSkeleton = _consonantSkeleton(token);
-    if (tokenSkeleton.length >= 2) {
+    if (tokenSkeleton.length >= 3) {
       for (final word in targetWords) {
         final wordSkeleton = _consonantSkeleton(word);
         if (wordSkeleton.startsWith(tokenSkeleton) ||
@@ -166,11 +166,12 @@ class GarageSearchMatcher {
         if (word.length < 3) {
           continue;
         }
-        if (_damerauLevenshtein(token, word) <= maxDistance) {
+        if ((word.length - token.length).abs() <= maxDistance &&
+            _damerauLevenshtein(token, word) <= maxDistance) {
           best = math.max(best, 50);
           break;
         }
-        if (word.length > token.length) {
+        if (token.length >= 5 && word.length > token.length) {
           final prefix = word.substring(0, token.length);
           if (_damerauLevenshtein(token, prefix) <= maxDistance) {
             best = math.max(best, 50);

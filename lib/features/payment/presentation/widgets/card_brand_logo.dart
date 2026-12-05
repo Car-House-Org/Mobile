@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_text_styles.dart';
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
@@ -45,41 +46,30 @@ class CardBrandLogo extends StatelessWidget {
           ),
         );
       case CardBrand.meeza:
-        final useLightForeground =
-            onDarkBackground || Theme.of(context).brightness == Brightness.dark;
-        final textColor = useLightForeground
-            ? AppColors.onBrandPrimary
-            : AppColors.meezaPurpleLight;
-
         return Semantics(
           label: 'MEEZA',
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                CustomPaint(
-                  size: compact ? Size(16.w, 13.w) : Size(22.w, 18.w),
-                  painter: _MeezaRibbonPainter(
-                    primaryColor: textColor,
-                    accentColor: AppColors.meezaGold,
-                  ),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: AppColors.meezaBadgeWhite,
+                borderRadius: BorderRadius.circular(6.r),
+                border: onDarkBackground
+                    ? null
+                    : Border.all(color: palette.borderSubtle, width: 1),
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: compact ? 48.w : 72.w,
+                  maxHeight: compact ? 15.h : 20.h,
                 ),
-                SizedBox(width: compact ? 4.w : 6.w),
-                Text(
-                  'meeza',
-                  style: (compact
-                          ? AppTextStyles.labelMedium
-                          : AppTextStyles.titleMedium)
-                      .copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
-                  ),
+                child: Image.asset(
+                  AppAssets.meezaLogo,
+                  fit: BoxFit.contain,
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -113,60 +103,4 @@ class _MastercardCirclesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MastercardCirclesPainter oldDelegate) => false;
-}
-
-class _MeezaRibbonPainter extends CustomPainter {
-  const _MeezaRibbonPainter({
-    required this.primaryColor,
-    required this.accentColor,
-  });
-
-  final Color primaryColor;
-  final Color accentColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = size.width * 0.17;
-    final primaryPaint = Paint()
-      ..color = primaryColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final accentPaint = Paint()
-      ..color = accentColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final padX = stroke * 0.65;
-    final padY = stroke * 0.65;
-    final left = padX;
-    final right = size.width - padX;
-    final top = padY;
-    final bottom = size.height - padY;
-    final centerX = size.width * 0.5;
-    final midY = size.height * 0.62;
-
-    final leftRibbon = Path()
-      ..moveTo(left, bottom)
-      ..lineTo(left, top)
-      ..lineTo(centerX, midY);
-
-    final rightRibbon = Path()
-      ..moveTo(centerX * 0.88, midY * 0.88)
-      ..lineTo(right, top)
-      ..lineTo(right, bottom);
-
-    canvas.drawPath(leftRibbon, primaryPaint);
-    canvas.drawPath(rightRibbon, accentPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MeezaRibbonPainter oldDelegate) {
-    return oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.accentColor != accentColor;
-  }
 }

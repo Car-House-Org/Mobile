@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
 import 'package:flutter/foundation.dart';
 
@@ -22,7 +23,8 @@ class MockVehicleRepository {
           plateLetters: 'ABC',
           plateNumbers: '1234',
           model: 'Hyundai Elantra',
-          color: VehicleColor.white,
+          colorValue: AppColors.vehicleWhiteValue,
+          colorName: 'White',
           isDefault: true,
         ),
       );

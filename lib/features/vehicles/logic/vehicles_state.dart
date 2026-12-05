@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/features/vehicles/data/models/vehicle_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -30,7 +31,8 @@ class AddVehicleState extends Equatable {
   const AddVehicleState({
     this.plateLetters = '',
     this.plateNumbers = '',
-    this.selectedColor = VehicleColor.blue,
+    this.selectedColorValue = AppColors.vehicleBlueValue,
+    this.selectedColorName = 'Blue',
     this.isDefault = true,
     this.plateError,
     this.status = AddVehicleStatus.initial,
@@ -38,7 +40,8 @@ class AddVehicleState extends Equatable {
 
   final String plateLetters;
   final String plateNumbers;
-  final VehicleColor selectedColor;
+  final int selectedColorValue;
+  final String selectedColorName;
   final bool isDefault;
   final String? plateError;
   final AddVehicleStatus status;
@@ -46,7 +49,8 @@ class AddVehicleState extends Equatable {
   AddVehicleState copyWith({
     String? plateLetters,
     String? plateNumbers,
-    VehicleColor? selectedColor,
+    int? selectedColorValue,
+    String? selectedColorName,
     bool? isDefault,
     String? plateError,
     bool clearPlateError = false,
@@ -55,7 +59,8 @@ class AddVehicleState extends Equatable {
     return AddVehicleState(
       plateLetters: plateLetters ?? this.plateLetters,
       plateNumbers: plateNumbers ?? this.plateNumbers,
-      selectedColor: selectedColor ?? this.selectedColor,
+      selectedColorValue: selectedColorValue ?? this.selectedColorValue,
+      selectedColorName: selectedColorName ?? this.selectedColorName,
       isDefault: isDefault ?? this.isDefault,
       plateError: clearPlateError ? null : (plateError ?? this.plateError),
       status: status ?? this.status,
@@ -66,7 +71,8 @@ class AddVehicleState extends Equatable {
   List<Object?> get props => [
         plateLetters,
         plateNumbers,
-        selectedColor,
+        selectedColorValue,
+        selectedColorName,
         isDefault,
         plateError,
         status,

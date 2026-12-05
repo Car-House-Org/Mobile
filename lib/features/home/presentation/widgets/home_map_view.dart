@@ -105,6 +105,7 @@ class _HomeMapViewState extends State<HomeMapView> {
         final markers = <Marker>[
           if (state.userCoordinates != null)
             Marker(
+              key: const ValueKey<String>('user_location_marker'),
               point: state.userCoordinates!,
               width: 38.w,
               height: 38.w,
@@ -113,6 +114,7 @@ class _HomeMapViewState extends State<HomeMapView> {
           ...state.filteredGarages.map((garage) {
             final isSelected = garage.id == state.selectedMapGarageId;
             return Marker(
+              key: ValueKey<String>('garage_pin_${garage.id}_$isSelected'),
               point: garage.coordinates,
               width: 96.w,
               height: 46.h,
@@ -126,6 +128,10 @@ class _HomeMapViewState extends State<HomeMapView> {
             );
           }),
         ];
+
+        final layerKey = ValueKey<String>(
+          '${state.filteredGarages.map((g) => g.id).join("_")}_${state.selectedMapGarageId ?? ""}',
+        );
 
         return Stack(
           children: [
@@ -147,7 +153,7 @@ class _HomeMapViewState extends State<HomeMapView> {
               ),
               children: [
                 const CarHouseTileLayer(),
-                MarkerLayer(markers: markers),
+                MarkerLayer(key: layerKey, markers: markers),
               ],
             ),
             AnimatedPositioned(

@@ -182,6 +182,27 @@ class AppRouter {
   );
 }
 
+class MainShellTabScope extends InheritedWidget {
+  const MainShellTabScope({
+    super.key,
+    required this.currentIndex,
+    required super.child,
+  });
+
+  final int currentIndex;
+
+  static int? maybeCurrentIndexOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<MainShellTabScope>()
+        ?.currentIndex;
+  }
+
+  @override
+  bool updateShouldNotify(covariant MainShellTabScope oldWidget) {
+    return oldWidget.currentIndex != currentIndex;
+  }
+}
+
 class _MainShellScaffold extends StatelessWidget {
   const _MainShellScaffold({required this.navigationShell});
 
@@ -222,7 +243,10 @@ class _MainShellScaffold extends StatelessWidget {
 
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      body: MainShellTabScope(
+        currentIndex: navigationShell.currentIndex,
+        child: navigationShell,
+      ),
       bottomNavigationBar: ColoredBox(
         color: AppColors.transparent,
         child: CarHouseBottomNavBar(

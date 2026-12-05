@@ -8,13 +8,25 @@ class AppColors {
   static const Color onBrandPrimary = Color(0xFFFFFFFF);
   static const Color brandPrimary = Color(0xFF00ACEF);
 
-  static const Color vehicleBlue = Color(0xFF2563EB);
-  static const Color vehicleGrey = Color(0xFF64748B);
-  static const Color vehicleRed = Color(0xFFDC2626);
-  static const Color vehicleGreen = Color(0xFF16A34A);
-  static const Color vehicleYellow = Color(0xFFEAB308);
-  static const Color vehicleWhite = Color(0xFFF8FAFC);
-  static const Color vehicleBlack = Color(0xFF111827);
+  static const int vehicleWhiteValue = 0xFFFFFFFF;
+  static const int vehicleBlackValue = 0xFF1F2937;
+  static const int vehicleSilverValue = 0xFFC0C5CE;
+  static const int vehicleDarkGreyValue = 0xFF4B5563;
+  static const int vehicleRedValue = 0xFFDC2626;
+  static const int vehicleBlueValue = 0xFF2563EB;
+  static const int vehicleNavyValue = 0xFF1E3A8A;
+  static const int vehicleGreenValue = 0xFF16A34A;
+  static const int vehicleBeigeGoldValue = 0xFFD4AF5A;
+
+  static const List<Color> hueSpectrumColors = [
+    Color(0xFFFF0000),
+    Color(0xFFFFFF00),
+    Color(0xFF00FF00),
+    Color(0xFF00FFFF),
+    Color(0xFF0000FF),
+    Color(0xFFFF00FF),
+    Color(0xFFFF0000),
+  ];
 
   static const Color plateHeaderBlue = Color(0xFF0066CC);
   static const Color plateBackground = Color(0xFFFFFFFF);
@@ -31,6 +43,7 @@ class AppColors {
   static const Color meezaPurpleMid = Color(0xFF2D0A57);
   static const Color meezaPurpleDark = Color(0xFF1A0633);
   static const Color meezaGold = Color(0xFFFFB300);
+  static const Color meezaBadgeWhite = Color(0xFFFFFFFF);
   static const Color mastercardRed = Color(0xFFEB001B);
   static const Color mastercardAmber = Color(0xFFF79E1B);
   static const Color mastercardBlend = Color(0xFFFF5F00);

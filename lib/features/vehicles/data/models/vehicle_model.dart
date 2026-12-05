@@ -1,73 +1,72 @@
-import 'package:car_house_app/core/constants/app_assets.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-enum VehicleColor {
-  blue,
-  grey,
-  red,
-  green,
-  yellow,
-  white,
-  black;
+class VehicleColorPreset extends Equatable {
+  const VehicleColorPreset({
+    required this.name,
+    required this.colorValue,
+  });
 
-  String get label {
-    switch (this) {
-      case VehicleColor.blue:
-        return 'Blue';
-      case VehicleColor.grey:
-        return 'Grey';
-      case VehicleColor.red:
-        return 'Red';
-      case VehicleColor.green:
-        return 'Green';
-      case VehicleColor.yellow:
-        return 'Yellow';
-      case VehicleColor.white:
-        return 'White';
-      case VehicleColor.black:
-        return 'Black';
-    }
+  final String name;
+  final int colorValue;
+
+  Color get color => Color(colorValue);
+
+  static const List<VehicleColorPreset> presets = [
+    VehicleColorPreset(
+      name: 'White',
+      colorValue: AppColors.vehicleWhiteValue,
+    ),
+    VehicleColorPreset(
+      name: 'Black',
+      colorValue: AppColors.vehicleBlackValue,
+    ),
+    VehicleColorPreset(
+      name: 'Silver',
+      colorValue: AppColors.vehicleSilverValue,
+    ),
+    VehicleColorPreset(
+      name: 'Dark Grey',
+      colorValue: AppColors.vehicleDarkGreyValue,
+    ),
+    VehicleColorPreset(
+      name: 'Red',
+      colorValue: AppColors.vehicleRedValue,
+    ),
+    VehicleColorPreset(
+      name: 'Blue',
+      colorValue: AppColors.vehicleBlueValue,
+    ),
+    VehicleColorPreset(
+      name: 'Navy',
+      colorValue: AppColors.vehicleNavyValue,
+    ),
+    VehicleColorPreset(
+      name: 'Green',
+      colorValue: AppColors.vehicleGreenValue,
+    ),
+    VehicleColorPreset(
+      name: 'Beige / Gold',
+      colorValue: AppColors.vehicleBeigeGoldValue,
+    ),
+  ];
+
+  static bool isPresetValue(int colorValue) {
+    return presets.any((preset) => preset.colorValue == colorValue);
   }
 
-  String get assetPath {
-    switch (this) {
-      case VehicleColor.blue:
-        return AppAssets.carBlue;
-      case VehicleColor.grey:
-        return AppAssets.carGrey;
-      case VehicleColor.red:
-        return AppAssets.carRed;
-      case VehicleColor.green:
-        return AppAssets.carGreen;
-      case VehicleColor.yellow:
-        return AppAssets.carYellow;
-      case VehicleColor.white:
-        return AppAssets.carWhite;
-      case VehicleColor.black:
-        return AppAssets.carBlack;
+  static String resolveColorName(int colorValue) {
+    for (final preset in presets) {
+      if (preset.colorValue == colorValue) {
+        return preset.name;
+      }
     }
+    return 'Custom';
   }
 
-  Color get swatchColor {
-    switch (this) {
-      case VehicleColor.blue:
-        return AppColors.vehicleBlue;
-      case VehicleColor.grey:
-        return AppColors.vehicleGrey;
-      case VehicleColor.red:
-        return AppColors.vehicleRed;
-      case VehicleColor.green:
-        return AppColors.vehicleGreen;
-      case VehicleColor.yellow:
-        return AppColors.vehicleYellow;
-      case VehicleColor.white:
-        return AppColors.vehicleWhite;
-      case VehicleColor.black:
-        return AppColors.vehicleBlack;
-    }
-  }
+  @override
+  List<Object?> get props => [name, colorValue];
 }
 
 class VehicleModel extends Equatable {
@@ -77,7 +76,8 @@ class VehicleModel extends Equatable {
     required this.plateLetters,
     required this.plateNumbers,
     required this.model,
-    required this.color,
+    required this.colorValue,
+    required this.colorName,
     required this.isDefault,
   });
 
@@ -86,10 +86,16 @@ class VehicleModel extends Equatable {
   final String plateLetters;
   final String plateNumbers;
   final String model;
-  final VehicleColor color;
+  final int colorValue;
+  final String colorName;
   final bool isDefault;
 
+  Color get color => Color(colorValue);
+
   String get formattedPlate => '$plateLetters $plateNumbers';
+
+  String get hexCode =>
+      '#${(colorValue & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   VehicleModel copyWith({
     String? id,
@@ -97,7 +103,8 @@ class VehicleModel extends Equatable {
     String? plateLetters,
     String? plateNumbers,
     String? model,
-    VehicleColor? color,
+    int? colorValue,
+    String? colorName,
     bool? isDefault,
   }) {
     return VehicleModel(
@@ -106,7 +113,8 @@ class VehicleModel extends Equatable {
       plateLetters: plateLetters ?? this.plateLetters,
       plateNumbers: plateNumbers ?? this.plateNumbers,
       model: model ?? this.model,
-      color: color ?? this.color,
+      colorValue: colorValue ?? this.colorValue,
+      colorName: colorName ?? this.colorName,
       isDefault: isDefault ?? this.isDefault,
     );
   }
@@ -118,7 +126,8 @@ class VehicleModel extends Equatable {
         plateLetters,
         plateNumbers,
         model,
-        color,
+        colorValue,
+        colorName,
         isDefault,
       ];
 }

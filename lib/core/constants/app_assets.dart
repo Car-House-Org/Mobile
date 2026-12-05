@@ -24,6 +24,7 @@ class AppAssets {
       '$_imagesPath/forgot_password_logo.png';
   static const String garagePlaceholder =
       '$_imagesPath/garage_placeholder.png';
+  static const String meezaLogo = '$_imagesPath/meeza_logo.png';
   static const String onboarding1 = '$_imagesPath/onboarding1.png';
   static const String onboarding2 = '$_imagesPath/onboarding2.png';
   static const String onboarding3 = '$_imagesPath/onboarding3.png';

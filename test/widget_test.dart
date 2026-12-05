@@ -95,6 +95,8 @@ void main() {
       expect(find.text('Panorama Mall Garage'), findsOneWidget);
       expect(find.byIcon(IconsaxPlusBold.element_3), findsOneWidget);
 
+      await tester.tap(find.text('Vehicles'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sign In'));
@@ -105,6 +107,8 @@ void main() {
       await tester.enterText(signInFields.at(1), '123456789');
       await tester.tap(find.text('Sign In'));
       await tester.pumpAndSettle();
+
+      expect(find.text('Quick Swipe Actions'), findsNothing);
 
       await tester.tap(find.byIcon(IconsaxPlusBold.element_3));
       await tester.pumpAndSettle();
@@ -145,6 +149,14 @@ void main() {
       await tester.tap(find.text('Add New Card'));
       await tester.pumpAndSettle();
       final cardFields = find.byType(TextFormField);
+      await tester.enterText(cardFields.at(0), '5078123456789012');
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CardBrandLogo && w.brand == CardBrand.meeza,
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(cardFields.at(0), '5412751234123456');
       await tester.enterText(cardFields.at(1), 'Hisham Nasser');
       await tester.enterText(cardFields.at(2), '1229');
@@ -216,6 +228,27 @@ void main() {
             .onPressed,
         isNull,
       );
+      await tester.ensureVisible(find.byIcon(IconsaxPlusLinear.colorfilter));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(IconsaxPlusLinear.colorfilter));
+      await tester.pumpAndSettle();
+      expect(find.text('Custom Vehicle Color'), findsOneWidget);
+      expect(find.text('Hue'), findsOneWidget);
+      expect(find.text('Saturation'), findsOneWidget);
+      expect(find.text('Lightness'), findsOneWidget);
+      await tester.drag(find.byType(Slider).first, const Offset(80, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply Color'));
+      await tester.pumpAndSettle();
+      expect(find.text('Custom'), findsOneWidget);
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Update Vehicle'),
+            )
+            .onPressed,
+        isNotNull,
+      );
       await tester.enterText(find.byType(TextFormField), 'Hyundai Tucson');
       await tester.pumpAndSettle();
       expect(
@@ -282,6 +315,8 @@ void main() {
       AppRouter.router.go(Routes.home);
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Vehicles'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sign In'));
@@ -292,6 +327,8 @@ void main() {
       await tester.enterText(signInFields.at(1), '123456789');
       await tester.tap(find.text('Sign In'));
       await tester.pumpAndSettle();
+
+      expect(find.text('Quick Swipe Actions'), findsNothing);
 
       await tester.enterText(find.byType(TextField), 'shr');
       await tester.pumpAndSettle();
@@ -307,6 +344,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('City Center Parking'), findsOneWidget);
       expect(find.text('15 EGP/hr'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'gree');
+      await tester.pumpAndSettle();
+      expect(find.text('Green Plaza Parking'), findsOneWidget);
+      expect(find.text('20 EGP/hr'), findsOneWidget);
+      expect(find.text('Full'), findsNothing);
+      expect(find.text('25 EGP'), findsNothing);
       await tester.tap(find.byIcon(IconsaxPlusBold.element_3));
       await tester.pumpAndSettle();
 

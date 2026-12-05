@@ -1,3 +1,4 @@
+import 'package:car_house_app/core/routing/app_router.dart';
 import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/session/session_cubit.dart';
 import 'package:car_house_app/core/session/session_state.dart';
@@ -12,6 +13,7 @@ import 'package:car_house_app/features/vehicles/logic/vehicles_state.dart';
 import 'package:car_house_app/features/vehicles/presentation/screens/add_vehicle_screen.dart';
 import 'package:car_house_app/features/vehicles/presentation/widgets/swipe_tutorial_dialog.dart';
 import 'package:car_house_app/features/vehicles/presentation/widgets/swipeable_vehicle_card.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/tinted_car_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -53,8 +55,50 @@ class VehiclesScreen extends StatelessWidget {
   }
 }
 
-class _AuthenticatedVehiclesBody extends StatelessWidget {
+class _AuthenticatedVehiclesBody extends StatefulWidget {
   const _AuthenticatedVehiclesBody();
+
+  @override
+  State<_AuthenticatedVehiclesBody> createState() =>
+      _AuthenticatedVehiclesBodyState();
+}
+
+class _AuthenticatedVehiclesBodyState extends State<_AuthenticatedVehiclesBody> {
+  bool _tutorialScheduled = false;
+
+  void _maybeScheduleTutorial(BuildContext context, List<VehicleModel> vehicles) {
+    final shellIndex = MainShellTabScope.maybeCurrentIndexOf(context) ??
+        StatefulNavigationShell.maybeOf(context)?.currentIndex;
+    final isVehiclesTabActive = shellIndex == null ? true : shellIndex == 2;
+
+    if (!isVehiclesTabActive ||
+        vehicles.isEmpty ||
+        VehiclesScreen._hasShownTutorialDialog ||
+        _tutorialScheduled) {
+      return;
+    }
+
+    _tutorialScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tutorialScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      final currentShellIndex = MainShellTabScope.maybeCurrentIndexOf(context) ??
+          StatefulNavigationShell.maybeOf(context)?.currentIndex;
+      final isStillActive =
+          currentShellIndex == null ? true : currentShellIndex == 2;
+      if (!isStillActive || VehiclesScreen._hasShownTutorialDialog) {
+        return;
+      }
+      final currentVehicles = context.read<VehiclesCubit>().state.vehicles;
+      if (currentVehicles.isEmpty) {
+        return;
+      }
+      VehiclesScreen._hasShownTutorialDialog = true;
+      showSwipeTutorialDialog(context);
+    });
+  }
 
   Future<void> _openAddEditVehicle(
     BuildContext context, {
@@ -93,18 +137,12 @@ class _AuthenticatedVehiclesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    MainShellTabScope.maybeCurrentIndexOf(context);
 
     return BlocBuilder<VehiclesCubit, VehiclesState>(
       builder: (context, state) {
         final vehicles = state.vehicles;
-        if (vehicles.isNotEmpty && !VehiclesScreen._hasShownTutorialDialog) {
-          VehiclesScreen._hasShownTutorialDialog = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) {
-              showSwipeTutorialDialog(context);
-            }
-          });
-        }
+        _maybeScheduleTutorial(context, vehicles);
 
         return ListView(
           padding: EdgeInsets.fromLTRB(
@@ -208,13 +246,10 @@ class _VehicleItemCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(
+          TintedCarPreview(
+            colorValue: vehicle.colorValue,
             width: 66.w,
             height: 44.h,
-            child: Image.asset(
-              vehicle.color.assetPath,
-              fit: BoxFit.contain,
-            ),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -285,7 +320,7 @@ class _VehicleItemCard extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Flexible(
                       child: Text(
-                        vehicle.color.label,
+                        vehicle.colorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
