@@ -1,6 +1,8 @@
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/data/repositories/mock_garage_repository.dart';
+import 'package:car_house_app/features/home/logic/garage_search_matcher.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
 import 'package:flutter/material.dart';
@@ -46,14 +48,22 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final normalizedQuery = _query.trim().toLowerCase();
+    final trimmedQuery = _query.trim();
 
-    final areas = MockGarageRepository.supportedAreas.where((area) {
-      if (normalizedQuery.isEmpty) {
-        return true;
+    final List<SupportedArea> areas;
+    if (trimmedQuery.isEmpty) {
+      areas = MockGarageRepository.supportedAreas.toList();
+    } else {
+      final scoredAreas = <({SupportedArea area, int score})>[];
+      for (final area in MockGarageRepository.supportedAreas) {
+        final score = GarageSearchMatcher.scoreTextMatch(area.name, trimmedQuery);
+        if (score > 0) {
+          scoredAreas.add((area: area, score: score));
+        }
       }
-      return area.name.toLowerCase().contains(normalizedQuery);
-    }).toList();
+      scoredAreas.sort((a, b) => b.score.compareTo(a.score));
+      areas = scoredAreas.map((entry) => entry.area).toList();
+    }
 
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.r),

@@ -123,19 +123,19 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g2_b1',
-          name: 'Basement 1',
+          name: 'Ground Floor',
           availableSpots: 0,
           totalSpots: 15,
         ),
         FloorModel(
           id: 'g2_b2',
-          name: 'Basement 2',
+          name: 'Floor 1',
           availableSpots: 3,
           totalSpots: 15,
         ),
         FloorModel(
           id: 'g2_b3',
-          name: 'Basement 3',
+          name: 'Floor 2',
           availableSpots: 5,
           totalSpots: 15,
         ),
@@ -327,25 +327,25 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g6_b1',
-          name: 'Basement 1',
+          name: 'Ground Floor',
           availableSpots: 0,
           totalSpots: 30,
         ),
         FloorModel(
           id: 'g6_b2',
-          name: 'Basement 2',
+          name: 'Floor 1',
           availableSpots: 4,
           totalSpots: 30,
         ),
         FloorModel(
           id: 'g6_f1',
-          name: 'Floor 1',
+          name: 'Floor 2',
           availableSpots: 8,
           totalSpots: 30,
         ),
         FloorModel(
           id: 'g6_f2',
-          name: 'Floor 2',
+          name: 'Floor 3',
           availableSpots: 10,
           totalSpots: 30,
         ),
@@ -432,13 +432,13 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g8_b1',
-          name: 'Basement 1',
+          name: 'Ground Floor',
           availableSpots: 0,
           totalSpots: 25,
         ),
         FloorModel(
           id: 'g8_b2',
-          name: 'Basement 2',
+          name: 'Floor 1',
           availableSpots: 0,
           totalSpots: 30,
         ),
@@ -477,19 +477,19 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g9_b1',
-          name: 'Basement 1',
+          name: 'Ground Floor',
           availableSpots: 0,
           totalSpots: 30,
         ),
         FloorModel(
           id: 'g9_b2',
-          name: 'Basement 2',
+          name: 'Floor 1',
           availableSpots: 7,
           totalSpots: 30,
         ),
         FloorModel(
           id: 'g9_b3',
-          name: 'Basement 3',
+          name: 'Floor 2',
           availableSpots: 10,
           totalSpots: 30,
         ),
@@ -529,25 +529,25 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g10_p1',
-          name: 'Level P1',
+          name: 'Ground Floor',
           availableSpots: 0,
           totalSpots: 40,
         ),
         FloorModel(
           id: 'g10_p2',
-          name: 'Level P2',
+          name: 'Floor 1',
           availableSpots: 9,
           totalSpots: 40,
         ),
         FloorModel(
           id: 'g10_p3',
-          name: 'Level P3',
+          name: 'Floor 2',
           availableSpots: 10,
           totalSpots: 35,
         ),
         FloorModel(
           id: 'g10_p4',
-          name: 'Level P4',
+          name: 'Floor 3',
           availableSpots: 12,
           totalSpots: 35,
         ),
@@ -587,13 +587,13 @@ class MockGarageRepository {
       floors: [
         FloorModel(
           id: 'g11_b1',
-          name: 'Basement 1',
+          name: 'Ground Floor',
           availableSpots: 1,
           totalSpots: 20,
         ),
         FloorModel(
           id: 'g11_b2',
-          name: 'Basement 2',
+          name: 'Floor 1',
           availableSpots: 3,
           totalSpots: 25,
         ),

@@ -51,7 +51,11 @@ class LiveCardPreview extends StatelessWidget {
           AppColors.mastercardCardEnd,
         ];
       case CardBrand.meeza:
-        return const [AppColors.meezaCardStart, AppColors.meezaCardEnd];
+        return const [
+          AppColors.meezaPurpleLight,
+          AppColors.meezaPurpleMid,
+          AppColors.meezaPurpleDark,
+        ];
     }
   }
 
@@ -71,9 +75,18 @@ class LiveCardPreview extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: colors,
         ),
+        border: brand == CardBrand.meeza
+            ? Border.all(
+                color: AppColors.meezaGold.withValues(alpha: 0.4),
+                width: 1,
+              )
+            : null,
         boxShadow: [
           BoxShadow(
-            color: colors.last.withValues(alpha: 0.28),
+            color: (brand == CardBrand.meeza
+                    ? AppColors.meezaPurpleLight
+                    : colors.last)
+                .withValues(alpha: 0.3),
             blurRadius: 20.r,
             offset: Offset(0, 8.h),
           ),

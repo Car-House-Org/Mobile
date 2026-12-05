@@ -75,12 +75,32 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
     if (existing != null) {
       _modelController.text = existing.model;
     }
+    _modelController.addListener(_onModelChanged);
   }
 
   @override
   void dispose() {
+    _modelController.removeListener(_onModelChanged);
     _modelController.dispose();
     super.dispose();
+  }
+
+  void _onModelChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool _hasChanges(AddVehicleState state) {
+    final existing = widget.vehicleToEdit;
+    if (existing == null) {
+      return true;
+    }
+    return state.plateLetters != existing.plateLetters ||
+        state.plateNumbers != existing.plateNumbers ||
+        _modelController.text.trim() != existing.model.trim() ||
+        state.selectedColor != existing.color ||
+        state.isDefault != existing.isDefault;
   }
 
   void _onBack() {
@@ -225,7 +245,7 @@ class _AddVehicleViewState extends State<_AddVehicleView> {
                       CustomPrimaryButton(
                         text: _isEditMode ? 'Update Vehicle' : 'Save Vehicle',
                         isLoading: state.status == AddVehicleStatus.saving,
-                        onPressed: _onSave,
+                        onPressed: _hasChanges(state) ? _onSave : null,
                       ),
                       SizedBox(height: AppSpacing.standardGap),
                     ],

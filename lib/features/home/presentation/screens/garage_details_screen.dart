@@ -108,8 +108,16 @@ class GarageDetailsScreen extends StatelessWidget {
               return Padding(
                 padding: EdgeInsets.only(right: AppSpacing.horizontalSmallGap),
                 child: IconButton(
-                  onPressed: () =>
-                      context.read<HomeCubit>().toggleFavorite(garage.id),
+                  onPressed: () {
+                    if (!context.read<SessionCubit>().isAuthenticated) {
+                      AppSnackBar.showInfo(
+                        context,
+                        'Please sign in to save garages to your favorites',
+                      );
+                      return;
+                    }
+                    context.read<HomeCubit>().toggleFavorite(garage.id);
+                  },
                   icon: Icon(
                     isFavorite
                         ? IconsaxPlusBold.heart

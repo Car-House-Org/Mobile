@@ -51,6 +51,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Select Location'), findsOneWidget);
       expect(find.text('Use Current Location'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'shr');
+      await tester.pumpAndSettle();
+      expect(find.text('Nasr City'), findsNothing);
+      await tester.enterText(find.byType(TextField).last, '');
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Nasr City'));
       await tester.pumpAndSettle();
       expect(find.text('Citystars Smart Garage'), findsOneWidget);
@@ -76,8 +81,14 @@ void main() {
       expect(find.text('Open in Map'), findsOneWidget);
 
       await tester.tap(find.byIcon(IconsaxPlusLinear.heart));
+      await tester.pump();
+      expect(
+        find.text('Please sign in to save garages to your favorites'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(IconsaxPlusBold.heart), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
-      expect(find.byIcon(IconsaxPlusBold.heart), findsOneWidget);
 
       await tester.tap(find.text('Open in Map'));
       await tester.pumpAndSettle();
@@ -95,6 +106,16 @@ void main() {
       await tester.tap(find.text('Sign In'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byIcon(IconsaxPlusBold.element_3));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Panorama Mall Garage'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(IconsaxPlusLinear.heart));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(IconsaxPlusBold.heart), findsOneWidget);
+      await tester.tap(find.byIcon(IconsaxPlusLinear.arrow_left));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
 
@@ -108,6 +129,7 @@ void main() {
       await tester.tap(find.text('Favorite Garages'));
       await tester.pumpAndSettle();
       expect(find.text('Panorama Mall Garage'), findsOneWidget);
+      expect(find.text('Full'), findsWidgets);
 
       await tester.tap(find.byIcon(IconsaxPlusBold.heart));
       await tester.pumpAndSettle();
@@ -148,8 +170,25 @@ void main() {
 
       await tester.tap(find.byIcon(IconsaxPlusLinear.edit_2).first);
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Save Changes'),
+            )
+            .onPressed,
+        isNull,
+      );
       final editProfileFields = find.byType(TextFormField);
       await tester.enterText(editProfileFields.at(0), 'Hesham');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Save Changes'),
+            )
+            .onPressed,
+        isNotNull,
+      );
       await tester.ensureVisible(find.text('Save Changes'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save Changes'));
@@ -169,7 +208,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Edit Vehicle'), findsOneWidget);
       expect(find.text('Update Vehicle'), findsOneWidget);
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Update Vehicle'),
+            )
+            .onPressed,
+        isNull,
+      );
       await tester.enterText(find.byType(TextFormField), 'Hyundai Tucson');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.widgetWithText(ElevatedButton, 'Update Vehicle'),
+            )
+            .onPressed,
+        isNotNull,
+      );
       await tester.ensureVisible(find.text('Update Vehicle'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Update Vehicle'));
@@ -246,6 +302,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('City Center Parking'), findsOneWidget);
       expect(find.text('El Shorouk Garage'), findsNothing);
+
+      await tester.tap(find.byIcon(IconsaxPlusBold.map_1));
+      await tester.pumpAndSettle();
+      expect(find.text('City Center Parking'), findsOneWidget);
+      expect(find.text('15 EGP/hr'), findsOneWidget);
+      await tester.tap(find.byIcon(IconsaxPlusBold.element_3));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'بانوراما');
       await tester.pumpAndSettle();

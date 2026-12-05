@@ -369,8 +369,13 @@ class _HomeTopControls extends StatelessWidget {
 
               final textField = TextField(
                 controller: searchController,
+                textInputAction: TextInputAction.search,
                 onChanged: (value) =>
                     context.read<HomeCubit>().updateSearchQuery(value),
+                onSubmitted: (_) {
+                  FocusScope.of(context).unfocus();
+                  context.read<HomeCubit>().submitSearchOnMap();
+                },
                 style: textTheme.bodyMedium?.copyWith(
                   color: palette.textPrimary,
                 ),

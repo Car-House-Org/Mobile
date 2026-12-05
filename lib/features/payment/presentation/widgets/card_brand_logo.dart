@@ -45,33 +45,41 @@ class CardBrandLogo extends StatelessWidget {
           ),
         );
       case CardBrand.meeza:
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 8.w : 10.w,
-            vertical: compact ? 3.h : 4.h,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.meezaAccent.withValues(
-              alpha: onDarkBackground ? 0.2 : 0.14,
-            ),
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: AppColors.meezaAccent.withValues(alpha: 0.55),
-              width: 1,
-            ),
-          ),
-          child: Text(
-            'meeza',
-            style: (compact
-                    ? AppTextStyles.labelSmall
-                    : AppTextStyles.titleSmall)
-                .copyWith(
-              color: onDarkBackground
-                  ? AppColors.onBrandPrimary
-                  : AppColors.meezaCardEnd,
-              fontWeight: FontWeight.w800,
-              fontStyle: FontStyle.italic,
-              letterSpacing: 0.8,
+        final useLightForeground =
+            onDarkBackground || Theme.of(context).brightness == Brightness.dark;
+        final textColor = useLightForeground
+            ? AppColors.onBrandPrimary
+            : AppColors.meezaPurpleLight;
+
+        return Semantics(
+          label: 'MEEZA',
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CustomPaint(
+                  size: compact ? Size(16.w, 13.w) : Size(22.w, 18.w),
+                  painter: _MeezaRibbonPainter(
+                    primaryColor: textColor,
+                    accentColor: AppColors.meezaGold,
+                  ),
+                ),
+                SizedBox(width: compact ? 4.w : 6.w),
+                Text(
+                  'meeza',
+                  style: (compact
+                          ? AppTextStyles.labelMedium
+                          : AppTextStyles.titleMedium)
+                      .copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -105,4 +113,60 @@ class _MastercardCirclesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MastercardCirclesPainter oldDelegate) => false;
+}
+
+class _MeezaRibbonPainter extends CustomPainter {
+  const _MeezaRibbonPainter({
+    required this.primaryColor,
+    required this.accentColor,
+  });
+
+  final Color primaryColor;
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.17;
+    final primaryPaint = Paint()
+      ..color = primaryColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final accentPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final padX = stroke * 0.65;
+    final padY = stroke * 0.65;
+    final left = padX;
+    final right = size.width - padX;
+    final top = padY;
+    final bottom = size.height - padY;
+    final centerX = size.width * 0.5;
+    final midY = size.height * 0.62;
+
+    final leftRibbon = Path()
+      ..moveTo(left, bottom)
+      ..lineTo(left, top)
+      ..lineTo(centerX, midY);
+
+    final rightRibbon = Path()
+      ..moveTo(centerX * 0.88, midY * 0.88)
+      ..lineTo(right, top)
+      ..lineTo(right, bottom);
+
+    canvas.drawPath(leftRibbon, primaryPaint);
+    canvas.drawPath(rightRibbon, accentPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MeezaRibbonPainter oldDelegate) {
+    return oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor;
+  }
 }

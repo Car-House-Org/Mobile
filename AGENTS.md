@@ -26,3 +26,11 @@
 - Do not add code comments unless explicitly requested.
 - Keep widgets modular; extract reusable parts into separate widget classes instead of long build methods.
 - All booking logic is floor-based (users select a parking floor, never a specific spot).
+
+## Git Commit Message Output
+- After completing any code changes and passing `dart analyze`, ALWAYS end your final response with a ready-to-copy Git commit message inside a single code block.
+- Follow the Conventional Commits specification: `<type>(<scope>): <short imperative summary>` (max 72 characters on the subject line).
+  - Allowed types: `feat`, `fix`, `refactor`, `style`, `perf`, `chore`.
+  - Use the primary modified feature as `<scope>` (e.g., `home`, `bookings`, `vehicles`, `payment`, `profile`, `auth`), or omit `<scope>` when changes span multiple features.
+- Add a blank line followed by 2–5 concise bullet points (`- ...`) summarizing ONLY the actual changes completed in the current task. Never write generic summaries like "update core files" or "initialize project structure".
+- Never execute `git commit` or `git push` automatically; output the suggested commit message only.

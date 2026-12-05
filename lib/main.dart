@@ -45,6 +45,7 @@ class CarHouseApp extends StatelessWidget {
                     previous.user.id != current.user.id),
             listener: (context, sessionState) {
               final bookingCubit = context.read<BookingCubit>();
+              final homeCubit = context.read<HomeCubit>();
               if (sessionState is SessionAuthenticated) {
                 bookingCubit.loadUserBookings(sessionState.user.id);
                 final derivedStatus = bookingCubit.state.derivedTicketStatus;
@@ -53,6 +54,7 @@ class CarHouseApp extends StatelessWidget {
                 }
               } else {
                 bookingCubit.clearBookings();
+                homeCubit.clearFavorites();
               }
             },
             child: BlocBuilder<ThemeCubit, ThemeMode>(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:car_house_app/core/services/location_service.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
@@ -85,6 +86,21 @@ class HomeCubit extends Cubit<HomeState> {
 
   void toggleMapView() {
     final nextIsMap = !state.isMapView;
+    if (nextIsMap &&
+        state.searchQuery.trim().isNotEmpty &&
+        state.filteredGarages.length == 1) {
+      final match = state.filteredGarages.first;
+      emit(
+        state.copyWith(
+          isMapView: true,
+          selectedMapGarageId: match.id,
+          mapCenter: LatLng(match.latitude - 0.0022, match.longitude),
+          mapZoom: math.max(state.mapZoom, 15.0),
+          mapCameraRevision: state.mapCameraRevision + 1,
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(
         isMapView: nextIsMap,
@@ -302,17 +318,49 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void updateSearchQuery(String query) {
+    final trimmed = query.trim();
     final filtered = _applyPipeline(
       garages: state.allGarages,
       selectedArea: state.selectedArea,
       query: query,
       filter: state.selectedFilter,
     );
+    if (state.isMapView && trimmed.isNotEmpty && filtered.length == 1) {
+      final match = filtered.first;
+      emit(
+        state.copyWith(
+          searchQuery: query,
+          filteredGarages: filtered,
+          selectedMapGarageId: match.id,
+          mapCenter: LatLng(match.latitude - 0.0022, match.longitude),
+          mapZoom: 15.0,
+          mapCameraRevision: state.mapCameraRevision + 1,
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(
         searchQuery: query,
         filteredGarages: filtered,
         clearSelectedMapGarage: true,
+      ),
+    );
+  }
+
+  void submitSearchOnMap() {
+    if (!state.isMapView ||
+        state.searchQuery.trim().isEmpty ||
+        state.filteredGarages.isEmpty) {
+      return;
+    }
+    final topMatch = state.filteredGarages.first;
+    emit(
+      state.copyWith(
+        selectedMapGarageId: topMatch.id,
+        mapCenter: LatLng(topMatch.latitude - 0.0022, topMatch.longitude),
+        mapZoom: math.max(state.mapZoom, 15.0),
+        mapCameraRevision: state.mapCameraRevision + 1,
       ),
     );
   }
@@ -348,6 +396,13 @@ class HomeCubit extends Cubit<HomeState> {
       updated.add(garageId);
     }
     emit(state.copyWith(favoriteGarageIds: updated));
+  }
+
+  void clearFavorites() {
+    if (state.favoriteGarageIds.isEmpty) {
+      return;
+    }
+    emit(state.copyWith(favoriteGarageIds: const <String>{}));
   }
 
   static List<GarageModel> _applyPipeline({

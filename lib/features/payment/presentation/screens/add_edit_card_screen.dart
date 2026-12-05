@@ -51,6 +51,16 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
 
   bool get _isEditMode => widget.cardToEdit != null;
 
+  bool _hasChanges(AddEditCardState state) {
+    final card = widget.cardToEdit;
+    if (card == null) {
+      return true;
+    }
+    return state.cardHolderName.trim() != card.cardHolderName.trim() ||
+        state.expiryText.trim() != card.formattedExpiry.trim() ||
+        state.isDefault != card.isDefault;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -293,7 +303,7 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
                       CustomPrimaryButton(
                         text: _isEditMode ? 'Update Card' : 'Save Card',
                         isLoading: state.status == SaveCardStatus.saving,
-                        onPressed: _onSubmit,
+                        onPressed: _hasChanges(state) ? _onSubmit : null,
                       ),
                       SizedBox(height: AppSpacing.standardGap),
                     ],

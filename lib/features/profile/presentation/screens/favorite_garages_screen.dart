@@ -1,6 +1,8 @@
 import 'package:car_house_app/core/routing/routes.dart';
 import 'package:car_house_app/core/theme/app_colors.dart';
 import 'package:car_house_app/core/theme/app_spacing.dart';
+import 'package:car_house_app/core/widgets/app_snack_bar.dart';
+import 'package:car_house_app/features/bookings/logic/booking_cubit.dart';
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 import 'package:car_house_app/features/home/logic/home_cubit.dart';
 import 'package:car_house_app/features/home/logic/home_state.dart';
@@ -20,6 +22,17 @@ class FavoriteGaragesScreen extends StatelessWidget {
     } else {
       context.go(Routes.profile);
     }
+  }
+
+  void _onBookGarage(BuildContext context, GarageModel garage) {
+    if (context.read<BookingCubit>().state.hasActiveBooking) {
+      AppSnackBar.showWarning(
+        context,
+        'You already have an active booking. Complete or cancel it first.',
+      );
+      return;
+    }
+    context.push(Routes.selectFloorPath(garage.id));
   }
 
   @override
@@ -106,6 +119,7 @@ class FavoriteGaragesScreen extends StatelessWidget {
                 onTap: () => context.push(Routes.garageDetailsPath(garage.id)),
                 onToggleFavorite: () =>
                     context.read<HomeCubit>().toggleFavorite(garage.id),
+                onBookTap: () => _onBookGarage(context, garage),
               );
             },
           );
@@ -120,11 +134,13 @@ class _FavoriteGarageCard extends StatelessWidget {
     required this.garage,
     required this.onTap,
     required this.onToggleFavorite,
+    required this.onBookTap,
   });
 
   final GarageModel garage;
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
+  final VoidCallback onBookTap;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +179,7 @@ class _FavoriteGarageCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Text(
@@ -174,15 +191,17 @@ class _FavoriteGarageCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: 6.w),
-                          IconButton(
-                            onPressed: onToggleFavorite,
-                            constraints: const BoxConstraints(),
-                            padding: EdgeInsets.all(4.r),
-                            icon: Icon(
-                              IconsaxPlusBold.heart,
-                              size: 20.r,
-                              color: palette.accentDanger,
+                          SizedBox(width: 8.w),
+                          GestureDetector(
+                            onTap: onToggleFavorite,
+                            behavior: HitTestBehavior.opaque,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 2.h),
+                              child: Icon(
+                                IconsaxPlusBold.heart,
+                                size: 20.r,
+                                color: palette.accentDanger,
+                              ),
                             ),
                           ),
                         ],
@@ -195,29 +214,38 @@ class _FavoriteGarageCard extends StatelessWidget {
                             color: AppColors.starRating,
                           ),
                           SizedBox(width: 4.w),
-                          Text(
-                            garage.rating.toStringAsFixed(1),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: palette.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w),
-                            child: Text(
-                              '•',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          ),
                           Flexible(
-                            child: Text(
-                              '${garage.distanceKm} km',
+                            child: Text.rich(
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: palette.textSecondary,
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: garage.rating.toStringAsFixed(1),
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: palette.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        ' • ${garage.distanceKm.toStringAsFixed(1)} km • ',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: isFull
+                                        ? 'Full'
+                                        : '${garage.availableSpots} spots left',
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: isFull
+                                          ? palette.accentDanger
+                                          : palette.accentAvailable,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -225,34 +253,60 @@ class _FavoriteGarageCard extends StatelessWidget {
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Flexible(
                             child: Text(
                               '${garage.pricePerHour} EGP/hr',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleSmall?.copyWith(
+                              style: textTheme.titleMedium?.copyWith(
                                 color: palette.brandPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          Flexible(
-                            child: Text(
-                              isFull
-                                  ? 'Full'
-                                  : '${garage.availableSpots} spots left',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.labelSmall?.copyWith(
-                                color: isFull
-                                    ? palette.accentDanger
-                                    : palette.accentAvailable,
-                                fontWeight: FontWeight.w600,
+                          if (isFull)
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 7.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.borderSubtle,
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                              child: Text(
+                                'Full',
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: palette.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
+                          else
+                            Material(
+                              color: palette.brandPrimary,
+                              borderRadius: BorderRadius.circular(10.r),
+                              child: InkWell(
+                                onTap: onBookTap,
+                                borderRadius: BorderRadius.circular(10.r),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16.w,
+                                    vertical: 7.h,
+                                  ),
+                                  child: Text(
+                                    'Book',
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: AppColors.onBrandPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ],

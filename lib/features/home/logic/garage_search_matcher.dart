@@ -29,6 +29,7 @@ class GarageSearchMatcher {
     'كونكورد': 'concord',
     'فيستيفال': 'festival',
     'كايرو': 'cairo',
+    'الكل': 'all',
   };
 
   static String normalize(String text) {
@@ -55,25 +56,37 @@ class GarageSearchMatcher {
     String query, {
     required bool includeArea,
   }) {
+    final rawTarget =
+        includeArea ? '${garage.name} ${garage.area}' : garage.name;
+    return scoreTextMatch(
+      rawTarget,
+      query,
+      acronymSourceText: garage.name,
+    );
+  }
+
+  static int scoreTextMatch(
+    String targetText,
+    String query, {
+    String? acronymSourceText,
+  }) {
     final normalizedQuery = normalize(query);
     if (normalizedQuery.isEmpty) {
       return 1;
     }
 
-    final rawTarget =
-        includeArea ? '${garage.name} ${garage.area}' : garage.name;
-    final normalizedTarget = normalize(rawTarget);
+    final normalizedTarget = normalize(targetText);
     if (normalizedTarget.isEmpty) {
       return 0;
     }
 
-    final normalizedName = normalize(garage.name);
-    final nameWords =
-        normalizedName.split(' ').where((w) => w.isNotEmpty).toList();
+    final normalizedPrimary = normalize(acronymSourceText ?? targetText);
+    final primaryWords =
+        normalizedPrimary.split(' ').where((w) => w.isNotEmpty).toList();
     final targetWords =
         normalizedTarget.split(' ').where((w) => w.isNotEmpty).toList();
     final compactTarget = normalizedTarget.replaceAll(' ', '');
-    final nameAcronym = nameWords.map((w) => w[0]).join();
+    final nameAcronym = primaryWords.map((w) => w[0]).join();
 
     final queryTokens =
         normalizedQuery.split(' ').where((t) => t.isNotEmpty).toList();
@@ -96,7 +109,7 @@ class GarageSearchMatcher {
       totalScore += tokenScore;
     }
 
-    if (normalizedName.startsWith(normalizedQuery)) {
+    if (normalizedPrimary.startsWith(normalizedQuery)) {
       totalScore += 30;
     } else if (normalizedTarget.contains(normalizedQuery)) {
       totalScore += 15;

@@ -76,16 +76,54 @@ class _EditProfileViewState extends State<_EditProfileView> {
     if (user.dateOfBirth != null) {
       _dobController.text = DateFormatter.formatDayMonthYear(user.dateOfBirth!);
     }
+    _firstNameController.addListener(_onFieldChanged);
+    _lastNameController.addListener(_onFieldChanged);
+    _phoneController.addListener(_onFieldChanged);
   }
 
   @override
   void dispose() {
+    _firstNameController.removeListener(_onFieldChanged);
+    _lastNameController.removeListener(_onFieldChanged);
+    _phoneController.removeListener(_onFieldChanged);
     _firstNameController.dispose();
     _lastNameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _dobController.dispose();
     super.dispose();
+  }
+
+  void _onFieldChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  String _normalizeDigits(String raw) => raw.replaceAll(RegExp(r'[^0-9]'), '');
+
+  bool _isSameDate(DateTime? a, DateTime? b) {
+    if (a == null && b == null) {
+      return true;
+    }
+    if (a == null || b == null) {
+      return false;
+    }
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  bool _hasChanges(EditProfileState state) {
+    final initial = widget.initialUser;
+    final initialPhoneDigits = _normalizeDigits(
+      (initial.phoneNumber ?? '').replaceFirst(RegExp(r'^\+20'), ''),
+    );
+    final currentPhoneDigits = _normalizeDigits(_phoneController.text);
+
+    return _firstNameController.text.trim() != initial.firstName.trim() ||
+        _lastNameController.text.trim() != initial.lastName.trim() ||
+        currentPhoneDigits != initialPhoneDigits ||
+        !_isSameDate(state.selectedBirthDate, initial.dateOfBirth) ||
+        (state.avatarPath ?? '') != (initial.avatarPath ?? '');
   }
 
   void _onBack() {
@@ -342,7 +380,7 @@ class _EditProfileViewState extends State<_EditProfileView> {
                       CustomPrimaryButton(
                         text: 'Save Changes',
                         isLoading: state.status == EditProfileStatus.saving,
-                        onPressed: _onSave,
+                        onPressed: _hasChanges(state) ? _onSave : null,
                       ),
                       SizedBox(height: AppSpacing.standardGap),
                     ],

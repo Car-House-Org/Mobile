@@ -41,7 +41,11 @@ class _HomeMapViewState extends State<HomeMapView> {
       return;
     }
     if (garages.length == 1) {
-      _safeMoveCamera(garages.first.coordinates, 15.0);
+      final match = garages.first;
+      _safeMoveCamera(
+        LatLng(match.latitude - 0.0022, match.longitude),
+        15.0,
+      );
       return;
     }
     final points = garages.map((g) => g.coordinates).toList();
@@ -84,7 +88,9 @@ class _HomeMapViewState extends State<HomeMapView> {
           previous.searchQuery != current.searchQuery ||
           (previous.isMapView != current.isMapView && current.isMapView),
       listener: (context, state) {
-        if (state.isMapView && state.searchQuery.trim().isNotEmpty) {
+        if (state.selectedMapGarageId != null) {
+          _safeMoveCamera(state.mapCenter, state.mapZoom);
+        } else if (state.isMapView && state.searchQuery.trim().isNotEmpty) {
           _safeFitGarages(state.filteredGarages);
         } else {
           _safeMoveCamera(state.mapCenter, state.mapZoom);
