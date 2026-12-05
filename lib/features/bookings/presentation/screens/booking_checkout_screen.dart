@@ -129,6 +129,7 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
           'Spot reserved on ${created.floorName} at ${created.garageName}. Deposit: ${created.depositAmount} EGP.',
       category: NotificationCategory.bookingConfirmed,
       bookingId: created.id,
+      triggerSystemBanner: false,
     );
 
     AppSnackBar.showSuccess(
@@ -307,9 +308,11 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenHorizontalPadding,
-                  vertical: 14.h,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenHorizontalPadding,
+                  12.h,
+                  AppSpacing.screenHorizontalPadding,
+                  16.h,
                 ),
                 child: Row(
                   children: [

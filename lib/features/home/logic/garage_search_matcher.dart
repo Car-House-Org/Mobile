@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:car_house_app/features/home/data/models/garage_model.dart';
 
+typedef SmartSearchMatcher = GarageSearchMatcher;
+
 class GarageSearchMatcher {
   GarageSearchMatcher._();
 

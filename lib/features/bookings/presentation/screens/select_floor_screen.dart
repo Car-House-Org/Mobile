@@ -204,9 +204,11 @@ class _SelectFloorScreenState extends State<SelectFloorScreen> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenHorizontalPadding,
-              vertical: 14.h,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontalPadding,
+              12.h,
+              AppSpacing.screenHorizontalPadding,
+              16.h,
             ),
             child: CustomPrimaryButton(
               text: 'Continue to Checkout',

@@ -139,32 +139,33 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
           }
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            onPressed: _onBack,
-            icon: Icon(
-              IconsaxPlusLinear.arrow_left,
-              size: 22.r,
-              color: palette.textPrimary,
+      child: BlocBuilder<AddEditCardCubit, AddEditCardState>(
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: IconButton(
+                onPressed: _onBack,
+                icon: Icon(
+                  IconsaxPlusLinear.arrow_left,
+                  size: 22.r,
+                  color: palette.textPrimary,
+                ),
+              ),
+              title: Text(_isEditMode ? 'Edit Card' : 'Add New Card'),
             ),
-          ),
-          title: Text(_isEditMode ? 'Edit Card' : 'Add New Card'),
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenHorizontalPadding,
-              vertical: AppSpacing.standardGap,
-            ),
-            child: Form(
-              key: _formKey,
-              child: BlocBuilder<AddEditCardCubit, AddEditCardState>(
-                builder: (context, state) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+            body: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalPadding,
+                AppSpacing.standardGap,
+                AppSpacing.screenHorizontalPadding,
+                24.h,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                       LiveCardPreview(
                         brand: state.brand,
                         formattedNumber: state.formattedNumber,
@@ -309,20 +310,36 @@ class _AddEditCardViewState extends State<_AddEditCardView> {
                           ],
                         ),
                       ),
-                      SizedBox(height: AppSpacing.largeGap),
-                      CustomPrimaryButton(
-                        text: _isEditMode ? 'Update Card' : 'Save Card',
-                        isLoading: state.status == SaveCardStatus.saving,
-                        onPressed: _hasChanges(state) ? _onSubmit : null,
-                      ),
-                      SizedBox(height: AppSpacing.standardGap),
                     ],
-                  );
-                },
+                  ),
+                ),
+              ),
+            bottomNavigationBar: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.bgSurface,
+                border: Border(
+                  top: BorderSide(color: palette.borderSubtle, width: 1),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenHorizontalPadding,
+                    12.h,
+                    AppSpacing.screenHorizontalPadding,
+                    16.h,
+                  ),
+                  child: CustomPrimaryButton(
+                    text: _isEditMode ? 'Update Card' : 'Save Card',
+                    isLoading: state.status == SaveCardStatus.saving,
+                    onPressed: _hasChanges(state) ? _onSubmit : null,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

@@ -1,0 +1,4 @@
+-keep class com.dexterous.** { *; }
+-keep class com.baseflow.geolocator.** { *; }
+-keepattributes Signature, InnerClasses, EnclosingMethod
+-dontwarn java.awt.**

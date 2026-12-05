@@ -8,25 +8,20 @@ class AppColors {
   static const Color onBrandPrimary = Color(0xFFFFFFFF);
   static const Color brandPrimary = Color(0xFF00ACEF);
 
-  static const int vehicleWhiteValue = 0xFFFFFFFF;
-  static const int vehicleBlackValue = 0xFF1F2937;
-  static const int vehicleSilverValue = 0xFFC0C5CE;
-  static const int vehicleDarkGreyValue = 0xFF4B5563;
-  static const int vehicleRedValue = 0xFFDC2626;
-  static const int vehicleBlueValue = 0xFF2563EB;
-  static const int vehicleNavyValue = 0xFF1E3A8A;
-  static const int vehicleGreenValue = 0xFF16A34A;
-  static const int vehicleBeigeGoldValue = 0xFFD4AF5A;
-
-  static const List<Color> hueSpectrumColors = [
-    Color(0xFFFF0000),
-    Color(0xFFFFFF00),
-    Color(0xFF00FF00),
-    Color(0xFF00FFFF),
-    Color(0xFF0000FF),
-    Color(0xFFFF00FF),
-    Color(0xFFFF0000),
-  ];
+  static const int vehicleWhiteValue = 0xFFF8FAFC;
+  static const int vehicleBlackValue = 0xFF1C1F26;
+  static const int vehicleSilverValue = 0xFFC8CDD4;
+  static const int vehicleDarkGreyValue = 0xFF5A6270;
+  static const int vehicleRedValue = 0xFFD62828;
+  static const int vehicleMaroonValue = 0xFF781C2E;
+  static const int vehicleBlueValue = 0xFF1D63ED;
+  static const int vehicleNavyValue = 0xFF1B3168;
+  static const int vehiclePetrolValue = 0xFF1F6E7A;
+  static const int vehicleGreenValue = 0xFF1E7E4A;
+  static const int vehicleBeigeValue = 0xFFD2B98B;
+  static const int vehicleBrownValue = 0xFF6D4428;
+  static const int vehicleGoldValue = 0xFFC79C3E;
+  static const int vehicleOrangeValue = 0xFFE36414;
 
   static const Color plateHeaderBlue = Color(0xFF0066CC);
   static const Color plateBackground = Color(0xFFFFFFFF);

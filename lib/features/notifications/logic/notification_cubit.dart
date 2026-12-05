@@ -48,6 +48,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     required String body,
     required NotificationCategory category,
     String? bookingId,
+    bool triggerSystemBanner = true,
   }) async {
     if (!_isCategoryEnabled(category)) {
       return;
@@ -70,11 +71,13 @@ class NotificationCubit extends Cubit<NotificationState> {
       ),
     );
 
-    await _notificationService.showNotification(
-      id: notificationId,
-      title: title,
-      body: body,
-    );
+    if (triggerSystemBanner) {
+      await _notificationService.showNotification(
+        id: notificationId,
+        title: title,
+        body: body,
+      );
+    }
   }
 
   void markAsRead(String id) {

@@ -50,6 +50,7 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
               ? AddVehicleState(
                   plateLetters: vehicleToEdit.plateLetters,
                   plateNumbers: vehicleToEdit.plateNumbers,
+                  selectedModel: vehicleToEdit.model,
                   selectedColorValue: vehicleToEdit.colorValue,
                   selectedColorName: vehicleToEdit.colorName,
                   isDefault: vehicleToEdit.isDefault,
@@ -81,6 +82,16 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
       state.copyWith(
         plateNumbers: numbers,
         clearPlateError: true,
+        status: AddVehicleStatus.initial,
+      ),
+    );
+  }
+
+  void selectModel(String model) {
+    emit(
+      state.copyWith(
+        selectedModel: model.trim(),
+        clearModelError: true,
         status: AddVehicleStatus.initial,
       ),
     );
@@ -118,21 +129,40 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
     return true;
   }
 
+  bool validateModel() {
+    if (state.selectedModel.trim().isEmpty) {
+      emit(state.copyWith(modelError: 'Vehicle model is required'));
+      return false;
+    }
+    emit(state.copyWith(clearModelError: true));
+    return true;
+  }
+
   Future<void> saveVehicle({
     required String userId,
-    required String model,
+    String? model,
   }) async {
-    if (!validatePlate()) {
+    final effectiveModel = (model ?? state.selectedModel).trim();
+    if (!validatePlate() || effectiveModel.isEmpty) {
+      if (effectiveModel.isEmpty) {
+        validateModel();
+      }
       return;
     }
 
-    emit(state.copyWith(status: AddVehicleStatus.saving, clearPlateError: true));
+    emit(
+      state.copyWith(
+        status: AddVehicleStatus.saving,
+        clearPlateError: true,
+        clearModelError: true,
+      ),
+    );
 
     if (_vehicleToEdit != null) {
       final updated = _vehicleToEdit.copyWith(
         plateLetters: state.plateLetters,
         plateNumbers: state.plateNumbers,
-        model: model.trim(),
+        model: effectiveModel,
         colorValue: state.selectedColorValue,
         colorName: state.selectedColorName,
         isDefault: state.isDefault,
@@ -144,7 +174,7 @@ class AddVehicleCubit extends Cubit<AddVehicleState> {
         userId: userId,
         plateLetters: state.plateLetters,
         plateNumbers: state.plateNumbers,
-        model: model.trim(),
+        model: effectiveModel,
         colorValue: state.selectedColorValue,
         colorName: state.selectedColorName,
         isDefault: state.isDefault,

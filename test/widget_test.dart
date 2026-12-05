@@ -7,8 +7,10 @@ import 'package:car_house_app/features/home/data/repositories/mock_garage_reposi
 import 'package:car_house_app/features/payment/data/models/payment_card_model.dart';
 import 'package:car_house_app/features/payment/data/repositories/mock_payment_repository.dart';
 import 'package:car_house_app/features/payment/presentation/widgets/card_brand_logo.dart';
+import 'package:car_house_app/features/vehicles/data/egyptian_car_catalog.dart';
 import 'package:car_house_app/features/vehicles/data/repositories/mock_vehicle_repository.dart';
 import 'package:car_house_app/features/vehicles/presentation/screens/vehicles_screen.dart';
+import 'package:car_house_app/features/vehicles/presentation/widgets/vehicle_color_selector.dart';
 import 'package:car_house_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -231,19 +233,24 @@ void main() {
             .onPressed,
         isNull,
       );
-      await tester.ensureVisible(find.byIcon(IconsaxPlusLinear.colorfilter));
+      expect(
+        EgyptianCarCatalog.validateCustomModel('aaa'),
+        isNotNull,
+      );
+      expect(
+        EgyptianCarCatalog.validateCustomModel('Yaris Hatchback'),
+        isNull,
+      );
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(VehicleColorSelectorCard),
+              matching: find.byType(GestureDetector),
+            )
+            .at(2),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(IconsaxPlusLinear.colorfilter));
-      await tester.pumpAndSettle();
-      expect(find.text('Custom Vehicle Color'), findsOneWidget);
-      expect(find.text('Hue'), findsOneWidget);
-      expect(find.text('Saturation'), findsOneWidget);
-      expect(find.text('Lightness'), findsOneWidget);
-      await tester.drag(find.byType(Slider).first, const Offset(80, 0));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Apply Color'));
-      await tester.pumpAndSettle();
-      expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Silver'), findsOneWidget);
       expect(
         tester
             .widget<ElevatedButton>(
@@ -252,7 +259,12 @@ void main() {
             .onPressed,
         isNotNull,
       );
-      await tester.enterText(find.byType(TextFormField), 'Hyundai Tucson');
+      await tester.tap(find.text('Hyundai Elantra'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Vehicle Model'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'tucson');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hyundai Tucson'));
       await tester.pumpAndSettle();
       expect(
         tester

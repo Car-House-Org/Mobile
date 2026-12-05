@@ -113,7 +113,9 @@ class AppTheme {
           statusBarColor: AppColors.transparent,
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-          systemNavigationBarColor: palette.bgPrimary,
+          systemNavigationBarColor: AppColors.transparent,
+          systemNavigationBarDividerColor: AppColors.transparent,
+          systemNavigationBarContrastEnforced: false,
           systemNavigationBarIconBrightness:
               isDark ? Brightness.light : Brightness.dark,
         ),

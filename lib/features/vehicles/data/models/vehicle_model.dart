@@ -35,6 +35,10 @@ class VehicleColorPreset extends Equatable {
       colorValue: AppColors.vehicleRedValue,
     ),
     VehicleColorPreset(
+      name: 'Maroon',
+      colorValue: AppColors.vehicleMaroonValue,
+    ),
+    VehicleColorPreset(
       name: 'Blue',
       colorValue: AppColors.vehicleBlueValue,
     ),
@@ -43,12 +47,28 @@ class VehicleColorPreset extends Equatable {
       colorValue: AppColors.vehicleNavyValue,
     ),
     VehicleColorPreset(
+      name: 'Petrol',
+      colorValue: AppColors.vehiclePetrolValue,
+    ),
+    VehicleColorPreset(
       name: 'Green',
       colorValue: AppColors.vehicleGreenValue,
     ),
     VehicleColorPreset(
-      name: 'Beige / Gold',
-      colorValue: AppColors.vehicleBeigeGoldValue,
+      name: 'Beige',
+      colorValue: AppColors.vehicleBeigeValue,
+    ),
+    VehicleColorPreset(
+      name: 'Brown',
+      colorValue: AppColors.vehicleBrownValue,
+    ),
+    VehicleColorPreset(
+      name: 'Gold',
+      colorValue: AppColors.vehicleGoldValue,
+    ),
+    VehicleColorPreset(
+      name: 'Orange',
+      colorValue: AppColors.vehicleOrangeValue,
     ),
   ];
 
@@ -62,7 +82,7 @@ class VehicleColorPreset extends Equatable {
         return preset.name;
       }
     }
-    return 'Custom';
+    return 'White';
   }
 
   @override

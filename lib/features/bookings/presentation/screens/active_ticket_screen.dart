@@ -103,6 +103,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
           'Parking timer started on ${updated.floorName} at ${updated.garageName}.',
       category: NotificationCategory.gateEntry,
       bookingId: updated.id,
+      triggerSystemBanner: true,
     );
     AppSnackBar.showSuccess(context, 'Gate opened! Parking timer started.');
   }
@@ -125,6 +126,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
           'Added +$selectedMinutes min to ticket ${updated.id} at ${updated.garageName}.',
       category: NotificationCategory.arrivalExtended,
       bookingId: updated.id,
+      triggerSystemBanner: false,
     );
     AppSnackBar.showSuccess(
       context,
@@ -164,6 +166,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
           'Ticket ${cancelled.id} at ${cancelled.garageName} has been cancelled.',
       category: NotificationCategory.bookingCancelled,
       bookingId: cancelled.id,
+      triggerSystemBanner: false,
     );
     AppSnackBar.showInfo(context, 'Booking cancelled successfully.');
     if (router.canPop()) {
@@ -197,6 +200,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
           'Exited ${completed.garageName}. Total bill: ${completed.finalAmount} EGP.',
       category: NotificationCategory.bookingCompleted,
       bookingId: completed.id,
+      triggerSystemBanner: true,
     );
 
     await showExitRatingSheet(
@@ -293,14 +297,16 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
             centerTitle: true,
             title: const Text('Parking Ticket'),
           ),
-          body: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontalPadding,
-              12.h,
-              AppSpacing.screenHorizontalPadding,
-              28.h,
-            ),
-            child: Column(
+          body: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalPadding,
+                12.h,
+                AppSpacing.screenHorizontalPadding,
+                28.h,
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
@@ -538,6 +544,7 @@ class _ActiveTicketScreenState extends State<ActiveTicketScreen> {
                   ),
                 ],
               ],
+            ),
             ),
           ),
         );

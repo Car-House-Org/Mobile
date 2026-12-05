@@ -238,32 +238,33 @@ class _EditProfileViewState extends State<_EditProfileView> {
           AppSnackBar.showError(context, state.errorMessage!);
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          leading: IconButton(
-            onPressed: _onBack,
-            icon: Icon(
-              IconsaxPlusLinear.arrow_left,
-              size: 22.r,
-              color: palette.textPrimary,
+      child: BlocBuilder<EditProfileCubit, EditProfileState>(
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leading: IconButton(
+                onPressed: _onBack,
+                icon: Icon(
+                  IconsaxPlusLinear.arrow_left,
+                  size: 22.r,
+                  color: palette.textPrimary,
+                ),
+              ),
+              title: const Text('Edit Profile'),
             ),
-          ),
-          title: const Text('Edit Profile'),
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenHorizontalPadding,
-              vertical: AppSpacing.standardGap,
-            ),
-            child: Form(
-              key: _formKey,
-              child: BlocBuilder<EditProfileCubit, EditProfileState>(
-                builder: (context, state) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+            body: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalPadding,
+                AppSpacing.standardGap,
+                AppSpacing.screenHorizontalPadding,
+                24.h,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                       Center(
                         child: GestureDetector(
                           onTap: () =>
@@ -376,20 +377,36 @@ class _EditProfileViewState extends State<_EditProfileView> {
                           return null;
                         },
                       ),
-                      SizedBox(height: AppSpacing.extraLargeGap),
-                      CustomPrimaryButton(
-                        text: 'Save Changes',
-                        isLoading: state.status == EditProfileStatus.saving,
-                        onPressed: _hasChanges(state) ? _onSave : null,
-                      ),
-                      SizedBox(height: AppSpacing.standardGap),
                     ],
-                  );
-                },
+                  ),
+                ),
+              ),
+            bottomNavigationBar: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.bgSurface,
+                border: Border(
+                  top: BorderSide(color: palette.borderSubtle, width: 1),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenHorizontalPadding,
+                    12.h,
+                    AppSpacing.screenHorizontalPadding,
+                    16.h,
+                  ),
+                  child: CustomPrimaryButton(
+                    text: 'Save Changes',
+                    isLoading: state.status == EditProfileStatus.saving,
+                    onPressed: _hasChanges(state) ? _onSave : null,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
